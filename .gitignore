@@ -1,0 +1,13 @@
+# Java
+*.class
+*.jar
+hs_err_pid*
+
+# VS Code
+.vscode/
+bin/
+out/
+
+# OS files
+.DS_Store
+Thumbs.db
