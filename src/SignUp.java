@@ -3,9 +3,9 @@ import javafx.scene.Group;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-public class SignUp extends App {
+public class SignUp {
     private Stage primaryStage;
-    
+
     public SignUp(Stage primaryStage) {
         this.primaryStage = primaryStage;
     }

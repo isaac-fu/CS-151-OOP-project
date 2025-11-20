@@ -94,6 +94,8 @@ public class App extends Application {
                                 if (loginSuccess) {
                                         //temporary success message
                                         System.out.println("Login Successful!");
+                                        MainMenu mainMenu = new MainMenu(primaryStage);
+                                        mainMenu.start();
                                 } else {
                                         //temporary failure message
                                         System.out.println("Invalid Username or Password.");
