@@ -30,7 +30,7 @@ public class App extends Application {
                 //Label label = new Label("Hello, JavaFX!");
                 GridPane root = new GridPane();
                 root.setHgap(5);
-                root.setVgap(5);
+                root.setVgap(10);
 
                 root.setPadding(new Insets(100));
 
@@ -39,26 +39,36 @@ public class App extends Application {
                 double length = screenBounds.getWidth();
                 double width = screenBounds.getHeight();
 
-
-                Text user =  new Text("Username");                
+                Text user =  new Text("Username");
                 Text pass =  new Text("Password");
 
                 TextField usernameField = new TextField();
+                usernameField.setPrefHeight(40);
+                usernameField.setPrefWidth(500);
+
                 PasswordField passwordField = new PasswordField();
+                passwordField.setPrefHeight(40);
 
                 Button signUpButton = new Button("Sign Up");
                         signUpButton.setPrefHeight(75);
-                        signUpButton.setPrefWidth(200);
+                        signUpButton.setPrefWidth(195);
 
                 Button logInButton = new Button("Log In");
                         logInButton.setPrefHeight(75);
-                        logInButton.setPrefWidth(500);
+                        logInButton.setPrefWidth(300);
+
+                Group group = new Group();
+                group.getChildren().add(root);
+
+                group.setTranslateX(400);
+                group.setTranslateY(200);
 
                 // Set up and display the stage
-                Scene scene = new Scene(root, length, width);
+                Scene scene = new Scene(group, length, width);
 
                 root.addColumn(0, user, usernameField, pass, passwordField, logInButton);
                 root.addRow(4,signUpButton);
+                signUpButton.setTranslateX(-200);
 
                 logInButton.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
                         System.out.println("Log In Button Clicked");
@@ -68,6 +78,7 @@ public class App extends Application {
                                 boolean loginSuccess = false;
                                 while ((line = br.readLine()) != null) {
                                         String[] credentials = line.split(",");
+                                        // Make sure that checks everythin within user_accounts.txt
                                         if (credentials.length == 2) {
                                                 String storedUsername = credentials[0].trim();
                                                 String storedPassword = credentials[1].trim();
@@ -91,6 +102,7 @@ public class App extends Application {
                 signUpButton.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
                         System.out.println("Sign Up Button Clicked");
                         // Call sign up class here
+                        new SignUp();
                 });
 
                 primaryStage.setTitle("CS 151 Project");

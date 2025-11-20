@@ -18,5 +18,8 @@
         "lib/**/*.jar",
         "C:/Users/icode004/javafx-sdk-21.0.9/lib/*.jar"
     ],
-      "java.project.sourcePaths": ["src"]
+    "java.project.sourcePaths": [
+        "src"
+    ],
+    "java.debug.settings.onBuildFailureProceed": true
 }
