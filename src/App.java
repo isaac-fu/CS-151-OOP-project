@@ -23,6 +23,9 @@ import javafx.scene.control.PasswordField;
  * From there, users can either log in or click the button to create an account.
  * Log in verfication method to make sure its file wreader from file
  * If they sign up, they will be taken to a sign up menu where they can create their accounts
+ * Decrypt and encrypt passwords for security purposes. From an algorithm that uses a cipher and a key. Using that key to both encrypt and decrypt the password. RSA encryption
+ * After logging in, they will be taken to the main menu where they can choose to play the game and view high scores, or log out.
+ * When playing the game, their score will be recorded and if it is a high score, it will be added to the high score list.
 */
 public class App extends Application {
         @Override
@@ -91,6 +94,8 @@ public class App extends Application {
                                 if (loginSuccess) {
                                         //temporary success message
                                         System.out.println("Login Successful!");
+                                        MainMenu mainMenu = new MainMenu(primaryStage);
+                                        mainMenu.start();
                                 } else {
                                         //temporary failure message
                                         System.out.println("Invalid Username or Password.");
@@ -102,7 +107,8 @@ public class App extends Application {
                 signUpButton.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
                         System.out.println("Sign Up Button Clicked");
                         // Call sign up class here
-                        new SignUp();
+                        SignUp signUp = new SignUp(primaryStage);
+                        signUp.start();
                 });
 
                 primaryStage.setTitle("CS 151 Project");
