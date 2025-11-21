@@ -74,7 +74,7 @@ public class App extends Application {
 
                 logInButton.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
                         System.out.println("Log In Button Clicked");
-                        File file = new File(System.getProperty("user.dir"), "src/resources/user_accounts.txt");
+                        File file = new File(System.getProperty("user.dir"), "src/main/resources/user_accounts.txt");
                         try (BufferedReader br = new BufferedReader(new FileReader(file))) {
                                 String line;
                                 boolean loginSuccess = false;
