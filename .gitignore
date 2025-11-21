@@ -5,6 +5,7 @@ hs_err_pid*
 
 # VS Code
 .vscode/settings.json
+.vscode/launch.json
 bin/
 out/
 
