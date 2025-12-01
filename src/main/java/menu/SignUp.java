@@ -1,3 +1,4 @@
+package menu;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
 import javafx.scene.Scene;

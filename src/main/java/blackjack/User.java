@@ -6,11 +6,11 @@ public class User extends Player {
         super();
     }
 
-    public void hit() {
-
+    public void hit(Deck d) {
+        hand.add(d.drawCard());
     }
 
     public void stand() {
-
+        setGameState(1);
     }
 }

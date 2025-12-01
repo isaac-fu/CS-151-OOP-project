@@ -1,3 +1,4 @@
+package menu;
 import blackjack.BlackJack;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
@@ -9,6 +10,7 @@ import snake.SnakeGame;
 
 public class MainMenu {
     private Stage primaryStage;
+    private String blackjack;
 
     public MainMenu(Stage primaryStage) {
         this.primaryStage = primaryStage;
@@ -47,7 +49,7 @@ public class MainMenu {
         blackJackGameButton.addEventHandler(MouseEvent.MOUSE_CLICKED, e ->  {
             System.out.println("Black Jack Button Clicked");
             // Call Black Jack class here
-            BlackJack blackJack = new BlackJack(primaryStage);
+            BlackJack blackJack = new BlackJack(primaryStage, this, blackjack);
             blackJack.start();
             
         });
@@ -58,5 +60,9 @@ public class MainMenu {
         primaryStage.setScene(scene);
         primaryStage.setTitle("Main Menu");
         primaryStage.show();
+    }
+
+    public void saveBJ(String save) {
+        blackjack = save;
     }
 }
