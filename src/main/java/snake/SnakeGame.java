@@ -1,12 +1,33 @@
+package snake;
+
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-public class Snake {
+import javafx.geometry.Point2D;
+import java.util.ArrayList;
+import java.util.List;
+import javafx.application.Application;
+import javafx.geometry.Insets;
+import javafx.geometry.Point2D;
+import javafx.stage.Stage;
+import javafx.scene.Scene;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.layout.StackPane;
+
+
+
+public class SnakeGame {
     private Stage primaryStage;
 
-    public Snake(Stage primaryStage) {
+    public SnakeGame(Stage primaryStage) {
         this.primaryStage = primaryStage;
     }
 

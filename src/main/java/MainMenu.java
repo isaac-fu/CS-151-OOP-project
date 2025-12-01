@@ -5,6 +5,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
+import snake.SnakeGame;
 
 public class MainMenu {
     private Stage primaryStage;
@@ -38,7 +39,7 @@ public class MainMenu {
         snakeGameButton.addEventHandler(MouseEvent.MOUSE_CLICKED, e ->  {
             System.out.println("Snake Game Button Clicked");
             // Call Snake class here
-            Snake snake = new Snake(primaryStage);
+            SnakeGame snake = new SnakeGame(primaryStage);
             snake.start();
 
         });
