@@ -16,13 +16,14 @@ public class PlayerAI extends Player {
     }
 
     public void playTurn(Deck d) { // bot makes turn
-        if (!hitMode) {
-            setGameState(1);
+        if (!hitMode || gameState == 1) {
+            gameState = 1;
             return;
         }
         hitMode = canHit();
         if (hitMode)
-            hand.add(d.drawCard());
+            addCard(d.drawCard());
+        updateGameState();
     }   
 
     public String victoryMessage() { // chooses random victory msg
@@ -35,11 +36,11 @@ public class PlayerAI extends Player {
         return defeatMessages[random];
     }
 
-    public boolean canHit() { // deal with logic of soft 17 for dealer specifically, etc.
+    private boolean canHit() { // deal with logic of soft 17 for dealer specifically, etc.
         if (isDealer) {
             int sum = 0;
             int aces = 0;
-            for (Card card : hand) {
+            for (Card card : getHand()) {
                 if (card.getRank() == 0) {
                     ++aces;
                     if (aces > 1 || sum > 11) {
@@ -56,7 +57,7 @@ public class PlayerAI extends Player {
         } else {
             int sum = 0;
             int aces = 0;
-            for (Card card : hand) {
+            for (Card card : getHand()) {
                 if (card.getRank() == 0) {
                     ++aces;
                     if (aces > 1) {

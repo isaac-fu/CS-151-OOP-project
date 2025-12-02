@@ -3,14 +3,17 @@ package blackjack;
 import java.util.ArrayList;
 import java.util.List;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+
 public abstract class Player {
-    protected int money;
-    protected int bet;
+    private int money;
+    private int bet;
     protected int gameState; // 0, 1, 2, 3 (in-game, stand, win, lose)
-    protected List<Card> hand;
+    private ObservableList<Card> hand;
 
     public Player () {
-        hand = new ArrayList<>();
+        hand = FXCollections.observableArrayList();
     }
 
     public void bet(int val) {
@@ -34,8 +37,8 @@ public abstract class Player {
         int total = 0;
         int aces = 0;
         for (Card card : hand) {
-            if (card.getRank() == 0) {
-                
+            if (card.getRank() == 0 && total > 10) {
+                card.setVal(1);
             }
 
             total += card.getVal();
@@ -43,16 +46,26 @@ public abstract class Player {
         return total;
     }
 
-    public List<Card> getHand() { // cant see this being useful for logic but more for displaying frontend
+    public void addCard(Card card) {
+        hand.add(card);
+    }
+
+    public void removeCard(Card card) {
+        hand.remove(card);
+    }
+
+
+    public ObservableList<Card> getHand() { // cant see this being useful for logic but more for displaying frontend
         return hand;
     }
 
-    public void emptyHand(Deck deck) { // place current hand back into pile
-        for (Card card : hand) {
-            hand.remove(card);
+    public void emptyHand(Deck deck) {
+        for (Card card : new ArrayList<>(hand)) {
             deck.addBack(card);
         }
+        hand.clear(); // or just clear after addBack calls if deck copies
     }
+
 
     public void setMoney(int money) {
         this.money = money;
@@ -62,9 +75,16 @@ public abstract class Player {
         return money;
     }
 
-    public void setGameState(int val) {
-        if (val >= 0 || val <= 2)
-            gameState = val;
+    public void updateGameState() {
+        if (getHandTotal() == 21)
+            gameState = 2;
+        else if (getHandTotal() > 21)
+            gameState = 3;
+        // else keep the same
+    }
+
+    public int getGameState() {
+        return gameState;
     }
 
     public boolean blackjack() {

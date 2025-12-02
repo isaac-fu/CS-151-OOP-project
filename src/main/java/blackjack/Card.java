@@ -18,42 +18,42 @@ public class Card {
 
     public String suitToString() {
         if (suit == 0)
-            return "diamond";
+            return "diamonds";
         else if (suit == 1)
-            return "club";
+            return "clubs";
         else if (suit == 2)
-            return "heart";
+            return "hearts";
         else
-            return "spade";
+            return "spades";
     }
 
     public String rankToString() {
         if (rank == 0)
-            return "ace";
+            return "A";
         else if (rank == 1)
-            return "two";
+            return "2";
         else if (rank == 2)
-            return "three";
+            return "3";
         else if (rank == 3)
-            return "four";
+            return "4";
         else if (rank == 4)
-            return "five";
+            return "5";
         else if (rank == 5)
-            return "six";
+            return "6";
         else if (rank == 6)
-            return "seven";
+            return "7";
         else if (rank == 7)
-            return "eight";
+            return "8";
         else if (rank == 8)
-            return "nine";
+            return "9";
         else if (rank == 9)
-            return "ten";
+            return "10";
         else if (rank == 10)
-            return "jack";
+            return "J";
         else if (rank == 11)
-            return "queen";
+            return "Q";
         else
-            return "king";
+            return "K";
     }
 
     public int getVal() { // deals with how royals are 10, aces are 1/11 logic

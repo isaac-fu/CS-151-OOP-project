@@ -7,10 +7,11 @@ public class User extends Player {
     }
 
     public void hit(Deck d) {
-        hand.add(d.drawCard());
+        addCard(d.drawCard());
+        updateGameState();
     }
 
     public void stand() {
-        setGameState(1);
+        gameState = 1;
     }
 }
