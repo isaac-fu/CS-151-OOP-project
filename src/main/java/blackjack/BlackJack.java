@@ -3,6 +3,7 @@ package blackjack;
 import java.util.ArrayList;
 import java.util.List;
 
+import javafx.beans.binding.Bindings;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
 import javafx.scene.Scene;
@@ -22,6 +23,18 @@ public class BlackJack {
     private final Stage primaryStage;
     private MainMenu menu;
     private int turn; // 0, 1, 2, 3 for each player
+    private int maxScore; // initial 1000, 1000 for each win
+
+    private Player dealer, user, bot1, bot2;
+    private Deck deck;
+
+    private PlayerView dealerView, userView, bot1View, bot2View;
+
+    private Button save, next, hit, stand;
+    private TextField betField;
+    private Button betButton;
+    private Text betText;
+    private Text stats;
 
     public BlackJack(Stage primaryStage, MainMenu main, String saveState) { // from MainMenu, add saveState string to menu
         this.primaryStage = primaryStage;
@@ -56,49 +69,64 @@ public class BlackJack {
     }
 
     private void startGame(Scene scene, Group root) {
-
-        Button save = new Button("Save Game");
-        Button next = new Button("Next Turn");
-        Button hit = new Button("Hit");
-        Button stand = new Button("Stand");
+        save = new Button("Save Game");
+        next = new Button("Next Turn");
+        hit = new Button("Hit");
+        stand = new Button("Stand");
         hit.setVisible(false);
         stand.setVisible(false);
         hit.setManaged(false);
         stand.setManaged(false);
         next.setDisable(true);
 
+        // players
+        dealer = new PlayerAI(17, true, 3);
+        user   = new User(0);
+        bot1   = new PlayerAI(16 + (int)(Math.random() * 5), false, 1);
+        bot2   = new PlayerAI(16 + (int)(Math.random() * 5), false, 2);
+
+        deck = new Deck();
+        deck.shuffle();
+
+        stats = new Text();
+        stats.setWrappingWidth(200);
+        stats.setY(100);
+
+        dealerView = new PlayerView(dealer, scene, this);
+        userView   = new PlayerView(user, scene, this);
+        bot1View   = new PlayerView(bot1, scene, this);
+        bot2View   = new PlayerView(bot2, scene, this);
+
         save.setOnAction(e -> {
             menu.saveBJ("");
             menu.start();
         });
 
-        Player dealer = new PlayerAI(17, true, 3);
-        Player user = new User(0);
-        Player bot1 = new PlayerAI(16 + (int)(Math.random() * 5), false, 1);
-        Player bot2 = new PlayerAI(16 + (int)(Math.random() * 5), false, 2);
-
-        Deck deck = new Deck();
-        deck.shuffle();
-
-        Text stats = new Text();
-        stats.setWrappingWidth(200);
-        stats.setY(100);
-
-        PlayerView dealerView = new PlayerView(dealer, scene, this);
-        PlayerView userView = new PlayerView(user, scene, this);
-        PlayerView bot1View = new PlayerView(bot1, scene, this);
-        PlayerView bot2View = new PlayerView(bot2, scene, this);
-
         initializeGroupPositions(dealerView.getHandGroup(), userView.getHandGroup(), bot1View.getHandGroup(), bot2View.getHandGroup(), scene);
         initializeButtons(save, next, hit, stand, scene, userView.getHandGroup());
 
-        TextField betField = new TextField();
-        betField.setPromptText("Enter your bet");
-        Button betButton = new Button("Bet");
+        betField = new TextField();
+        betField.setPromptText("Enter your bet (current total: " + user.getMoney() + ")");
+        betButton = new Button("Bet");
+        betText = new Text("You have $" + user.getMoney());
+        betText.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+        
+
 
         root.getChildren().addAll(dealerView.getHandGroup(), userView.getHandGroup(), bot1View.getHandGroup(), bot2View.getHandGroup());
-        root.getChildren().addAll(save, next, stats, hit, stand, betField, betButton);
+        root.getChildren().addAll(save, next, stats, hit, stand, betField, betButton, betText);
 
+        betText.layoutXProperty().bind(
+            Bindings.createDoubleBinding(
+                () -> (scene.getWidth() - betText.getBoundsInLocal().getWidth()) / 2,
+                scene.widthProperty(),
+                betText.boundsInLocalProperty()
+            )
+        );
+
+        betText.layoutYProperty().bind(
+                scene.heightProperty().divide(2).subtract(60)
+        );
         betField.layoutXProperty().bind(
                 scene.widthProperty().divide(2).subtract(betField.widthProperty().divide(2))
         );
@@ -118,6 +146,8 @@ public class BlackJack {
             int bet;
             try {
                 bet = Integer.parseInt(text);
+                if (bet < 1 || bet > user.getMoney())
+                    return;
             } catch (NumberFormatException ex) {
                 return;
             }
@@ -130,6 +160,8 @@ public class BlackJack {
             betField.setManaged(false);
             betButton.setVisible(false);
             betButton.setManaged(false);
+            betText.setVisible(false);
+            betText.setManaged(false);
 
             dealInitialHands(user, bot1, bot2, dealer, deck);
             updateStats(stats, user, bot1, bot2, dealer);
@@ -153,7 +185,15 @@ public class BlackJack {
                     winner.claimBet();
                 for (Player loser : getLosers(user, bot1, bot2, dealer))
                     loser.claimBet();
+                userView.updateNameAndMoney();
+                bot1View.updateNameAndMoney();
+                bot2View.updateNameAndMoney();
+                dealerView.updateNameAndMoney();
+
                 System.out.println("Round over");
+
+                startNewRound();
+                return;
             }
 
             userView.updateNameAndMoney();
@@ -169,7 +209,6 @@ public class BlackJack {
                 bot2Turn(bot2, deck);
             else if (turn == 3) {
                 dealerTurn(dealer, deck);
-                evalWins(user, bot1, bot2, dealer);
             }
 
             updateStats(stats, user, bot1, bot2, dealer);
@@ -178,6 +217,48 @@ public class BlackJack {
             bot2View.updateBustOverlay();
             dealerView.updateBustOverlay();
         });
+    }
+
+    private void startNewRound() {
+        turn = 0;
+
+        deck = new Deck();
+        deck.shuffle();
+
+        // reset players
+        for (Player p : new Player[]{user, bot1, bot2, dealer}) {
+            p.setGameState(0);
+            p.bet(0);
+            // clear hand (this will also clear card nodes via PlayerView listener)
+            p.getHand().clear();
+        }
+
+        // reset overlays + money text
+        userView.updateBustOverlay();
+        bot1View.updateBustOverlay();
+        bot2View.updateBustOverlay();
+        dealerView.updateBustOverlay();
+
+        userView.updateNameAndMoney();
+        bot1View.updateNameAndMoney();
+        bot2View.updateNameAndMoney();
+        dealerView.updateNameAndMoney();
+
+        // reset stats text
+        stats.setText("");
+
+        // show bet UI again
+        betField.clear();
+        betField.setVisible(true);
+        betField.setManaged(true);
+        betButton.setVisible(true);
+        betButton.setManaged(true);
+        betText.setVisible(true);
+        betText.setManaged(true);
+
+        // disable next / hide hit & stand
+        next.setDisable(true);
+        hideButtons(hit, stand);
     }
 
     private void dealInitialHands(Player user, Player bot1, Player bot2, Player dealer, Deck deck) {
@@ -283,19 +364,6 @@ public class BlackJack {
         PlayerAI p = (PlayerAI)dealer;
         p.playTurn(deck);
         turn = 0;
-    }
-
-    private void evalWins(Player p1, Player p2, Player p3, Player dealer) {
-        if (p1.getGameState() == 2 || p2.getGameState() == 2 || p3.getGameState() == 2 || dealer.getGameState() == 2) {
-            if (p1.getGameState() == 0)
-                p1.setGameState(1);
-            if (p2.getGameState() == 0)
-                p2.setGameState(1);
-            if (p3.getGameState() == 0)
-                p3.setGameState(1);
-            if (dealer.getGameState() == 0)
-                dealer.setGameState(1);
-        }
     }
 
     public int getTurn() {
