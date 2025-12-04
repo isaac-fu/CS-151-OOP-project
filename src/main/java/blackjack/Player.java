@@ -9,11 +9,19 @@ import javafx.collections.ObservableList;
 public abstract class Player {
     private int money;
     private int bet;
+    protected String name;
     protected int gameState; // 0, 1, 2, 3 (in-game, stand, win, lose)
     private ObservableList<Card> hand;
+    private int turnID;
 
-    public Player () {
+    public Player (int turnID) {
+        this.turnID = turnID;
         hand = FXCollections.observableArrayList();
+        money = 1000;
+    }
+
+    public int getTurnID() {
+        return turnID;
     }
 
     public void bet(int val) {
@@ -24,25 +32,34 @@ public abstract class Player {
     // win: double bet and add it to money
     // lose: subtract bet from money
     public void claimBet() {
-        if (gameState == 1) {
+        if (gameState == 2) {
             money += bet;
-            bet = 0;
-        } else if (gameState == 2) {
+        } else if (gameState == 3) {
             money -= bet;
-            bet = 0;
         }
+        bet = 0;
     }
 
-    public int getHandTotal() {
-        int total = 0;
-        int aces = 0;
-        for (Card card : hand) {
-            if (card.getRank() == 0 && total > 10) {
-                card.setVal(1);
-            }
 
-            total += card.getVal();
+    public int getHandTotal() {
+        int sum = 0;
+        int aces = 0;
+
+        for (Card card : getHand()) {
+            if (card.getRank() == 0) { // Ace
+                aces++;
+            } else {
+                sum += card.getVal();
+            }
         }
+
+        int total = sum + aces * 11;
+
+        while (total > 21 && aces > 0) {
+            total -= 10; // turn one Ace from 11 to 1
+            aces--;
+        }
+
         return total;
     }
 
@@ -83,15 +100,19 @@ public abstract class Player {
         // else keep the same
     }
 
+    public void setGameState(int state) {
+        gameState = state;
+    }
+
     public int getGameState() {
         return gameState;
     }
 
-    public boolean blackjack() {
-        return getHandTotal() == 21 ? true : false;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    public boolean losingHand() {
-        return getHandTotal() > 21 ? true : false;
+    public String getName() {
+        return name;
     }
 }

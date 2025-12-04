@@ -24,6 +24,16 @@ public class Deck {
         return cards.remove(cards.size() - 1);
     }
 
+    public Card chooseCard(int suit, int rank) {
+        for (Card card : cards) {
+            if (card.getSuit() == suit && card.getRank() == rank) {
+                cards.remove(card);
+                return card;
+            }
+        }
+        return null;
+    }
+
     public boolean addBack(Card card) {
         return cards.add(card);
     }

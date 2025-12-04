@@ -2,8 +2,9 @@ package blackjack;
 
 public class User extends Player {
 
-    public User() {
-        super();
+    public User(int turnID) {
+        super(turnID);
+        name = "You";
     }
 
     public void hit(Deck d) {

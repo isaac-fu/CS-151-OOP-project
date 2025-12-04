@@ -7,25 +7,37 @@ public class PlayerAI extends Player {
     private boolean hitMode;
     private final static String[] victoryMessages = new String[]{"Hoorah!", "As expected.", "Looks like I came on top again.", "Victory!", "Good game."};
     private final static String[] defeatMessages = new String[]{"I... lost?", "Good game.", "This can't be!", "I admit defeat.", "Impossible!"};
+    private final static String[] names = new String[]{"James", "Mark", "Luke", "John", "Matthew", "Paul", "Sarah", "Mary", "Hannah", "Ruth", "Anna", "Abigail"};
 
-    public PlayerAI(int limit, boolean dealer) {
-        super();
+    public PlayerAI(int limit, boolean dealer, int turnID) {
+        super(turnID);
         hitLimit = limit;
         isDealer = dealer;
         hitMode = true;
+        if (isDealer)
+            name = "Dealer";
+        else
+            name = names[(int)(Math.random()*names.length)];
     }
 
-    public void playTurn(Deck d) { // bot makes turn
-        if (!hitMode || gameState == 1) {
-            gameState = 1;
+    public void playTurn(Deck d) {
+        if (gameState != 0) {
             return;
         }
-        hitMode = canHit();
-        if (hitMode)
-            addCard(d.drawCard());
-        updateGameState();
-    }   
 
+        hitMode = canHit();
+
+        if (!hitMode) {
+            gameState = 1;  // stand
+            return;
+        }
+
+        addCard(d.drawCard());
+        updateGameState(); // updates
+    }
+
+    // victory/defeat messages: still thinking if i want to add these b/c my idea is creating a chat log that both the user and bots can chat in
+    // maybe like queue of messages of length like 7
     public String victoryMessage() { // chooses random victory msg
         int random = (int)(victoryMessages.length * Math.random());
         return victoryMessages[random];
@@ -36,39 +48,19 @@ public class PlayerAI extends Player {
         return defeatMessages[random];
     }
 
-    private boolean canHit() { // deal with logic of soft 17 for dealer specifically, etc.
+    private boolean canHit() {
+        int total = getHandTotal();
+
         if (isDealer) {
-            int sum = 0;
-            int aces = 0;
-            for (Card card : getHand()) {
-                if (card.getRank() == 0) {
-                    ++aces;
-                    if (aces > 1 || sum > 11) {
-                        card.setVal(1);
-                        // must stand now
-                        return false;
-                    }
-                }
-                sum += card.getVal();
-            }
-            if (sum <= hitLimit)
-                    return true;
-            return false;
+            // stand on soft 17 and above: hit only if < hitLimit
+            return total < hitLimit;
         } else {
-            int sum = 0;
-            int aces = 0;
-            for (Card card : getHand()) {
-                if (card.getRank() == 0) {
-                    ++aces;
-                    if (aces > 1) {
-                        card.setVal(1);
-                    }
-                }
-                sum += card.getVal();
-            }
-            if (sum <= hitLimit)
-                return true;
-            return false;
+            // CPUs: also stand at hitLimit and above
+            return total < hitLimit;
         }
+    }
+
+    public boolean isDealer() {
+        return isDealer;
     }
 }
