@@ -68,4 +68,8 @@ public class Card {
         return rank;
     }
 
+    public int getSuit() {
+        return suit;
+    }
+
 }

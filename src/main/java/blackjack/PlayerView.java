@@ -10,21 +10,44 @@ import javafx.scene.text.Text;
 import java.util.HashMap;
 import java.util.Map;
 
-public class PlayerView { // conversion from backend logic onto frontend
+public class PlayerView {
 
     private final Player player;
-    private final Group handGroup = new Group(); // represents player hand as ui
+    private final Group handGroup = new Group();
     private final Scene scene;
+    private BlackJack game;
 
-    private final double overlapVisible = 0.35; // how much of the card is showing from behind
+    private final Map<Card, Group> cardNodes = new HashMap<>();
 
-    private final Map<Card, Rectangle> cardNodes = new HashMap<>();
+    private final Text nameText = new Text();
+    private final Text moneyText = new Text();
+    private final Text bustX = new Text("X");
 
-    public PlayerView(Player player, Scene scene) {
+    public PlayerView(Player player, Scene scene, BlackJack game) {
+        this.game = game;
         this.player = player;
         this.scene = scene;
 
-        // updates when cards are removed/added to hand of Player
+        nameText.setText(player.getName());
+        nameText.setFill(Color.BLACK);
+        nameText.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+
+        moneyText.setText("$" + player.getMoney());
+        moneyText.setFill(Color.BLACK);
+        moneyText.setStyle("-fx-font-size: 14px;");
+
+        // position name above origin, money just below name
+        nameText.setTranslateY(-10);
+        moneyText.setTranslateY(10);
+
+        hideInfo();
+
+        bustX.setFill(Color.RED);
+        bustX.setStyle("-fx-font-size: 80px; -fx-font-weight: bold;");
+        bustX.setVisible(false);
+
+        handGroup.getChildren().addAll(nameText, moneyText, bustX);
+
         player.getHand().addListener((ListChangeListener<Card>) change -> {
             while (change.next()) {
                 if (change.wasAdded()) {
@@ -34,7 +57,7 @@ public class PlayerView { // conversion from backend logic onto frontend
                 }
                 if (change.wasRemoved()) {
                     for (Card c : change.getRemoved()) {
-                        Rectangle node = cardNodes.remove(c);
+                        Group node = cardNodes.remove(c);
                         if (node != null) {
                             handGroup.getChildren().remove(node);
                         }
@@ -53,28 +76,65 @@ public class PlayerView { // conversion from backend logic onto frontend
         return player;
     }
 
-    private void addCardNodeFor(Card card) {
-        Group cardNode = createCardNode(card, scene);
-
-        int index = handGroup.getChildren().size();
-        cardNode.setTranslateX(index * 25);
-
-        handGroup.getChildren().add(cardNode);
+    public void updateNameAndMoney() {
+        nameText.setText(player.getName());
+        moneyText.setText("$" + player.getMoney());
+        if (game.getTurn() == player.getTurnID()) {
+            // highlight nameText
+            nameText.setFill(Color.YELLOW);
+        } else {
+            nameText.setFill(Color.BLACK);
+        }
     }
 
+    public void updateBustOverlay() {
+        bustX.setVisible(player.getGameState() == 3);
+        bustX.toFront();
+    }
+
+    private void addCardNodeFor(Card card) {
+        Group cardNode = createCardNode(card, scene);
+        cardNodes.put(card, cardNode);
+        handGroup.getChildren().add(cardNode);
+        relayoutCards();
+    }
 
     private void relayoutCards() {
-        int count = handGroup.getChildren().size();
-        for (int i = 0; i < count; i++) {
-            Rectangle node = (Rectangle) handGroup.getChildren().get(i);
-            node.translateXProperty().unbind();
-            node.translateXProperty().bind(
-                    node.widthProperty()
-                            .multiply(overlapVisible)
-                            .multiply(i)
-            );
-            node.setTranslateY(0);
+        double overlap = 25;
+        int index = 0;
+
+        for (javafx.scene.Node node : handGroup.getChildren()) {
+            if (node instanceof Group) { // only card nodes (name/money/bustX are Text)
+                node.setTranslateX(index * overlap);
+                node.setTranslateY(20); // a bit below the name/money texts
+                index++;
+            }
         }
+
+        if (index > 0) {
+            bustX.toFront();
+            bustX.setTranslateX((index - 1) * overlap / 2.0 - 20);
+            bustX.setTranslateY(50);
+        }
+    }
+
+    public void showInfo() {
+        nameText.setVisible(true);
+        nameText.setManaged(true);
+        if (player instanceof PlayerAI) {
+            if (((PlayerAI)player).isDealer()) {
+                return;
+            }
+        }
+        moneyText.setVisible(true);
+        moneyText.setManaged(true);
+    }
+
+    public void hideInfo() {
+        nameText.setVisible(false);
+        nameText.setManaged(false);
+        moneyText.setVisible(false);
+        moneyText.setManaged(false);
     }
 
     private Group createCardNode(Card card, Scene scene) {
@@ -103,27 +163,21 @@ public class PlayerView { // conversion from backend logic onto frontend
         suitText.setFill(suitColor);
         suitText.setStyle("-fx-font-size: 20px;");
 
-        // positioning text relative to card
         rankText.xProperty().bind(rect.xProperty().add(10));
         rankText.yProperty().bind(rect.yProperty().add(25));
 
         suitText.xProperty().bind(rect.xProperty().add(10));
         suitText.yProperty().bind(rect.yProperty().add(45));
 
-        Group cardNode = new Group(rect, rankText, suitText);
-        return cardNode;
+        return new Group(rect, rankText, suitText);
     }
 
     private String getSuitSymbol(Card card) {
         switch (card.suitToString()) {
-            case "hearts":
-                return "\u2665";
-            case "diamonds":
-                return "\u2666";
-            case "clubs":
-                return "\u2663";
-            case "spades":
-                return "\u2660";
+            case "hearts":   return "\u2665";
+            case "diamonds": return "\u2666";
+            case "clubs":    return "\u2663";
+            case "spades":   return "\u2660";
         }
         return "";
     }
@@ -134,5 +188,4 @@ public class PlayerView { // conversion from backend logic onto frontend
         }
         return Color.BLACK;
     }
-
 }
