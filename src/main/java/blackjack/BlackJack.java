@@ -21,7 +21,7 @@ public class BlackJack {
 
     private final Stage primaryStage;
     private MainMenu menu;
-    private int turn; // 0, 1, 2, 3 for each player, 4 for evaluating phase
+    private int turn; // 0, 1, 2, 3 for each player
 
     public BlackJack(Stage primaryStage, MainMenu main, String saveState) { // from MainMenu, add saveState string to menu
         this.primaryStage = primaryStage;
