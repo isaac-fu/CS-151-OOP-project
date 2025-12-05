@@ -49,7 +49,7 @@ public class MainMenu {
         blackJackGameButton.addEventHandler(MouseEvent.MOUSE_CLICKED, e ->  {
             System.out.println("Black Jack Button Clicked");
             // Call Black Jack class here
-            BlackJack blackJack = new BlackJack(primaryStage, this, blackjack);
+            BlackJack blackJack = new BlackJack(primaryStage, this);
             blackJack.start();
             
         });
