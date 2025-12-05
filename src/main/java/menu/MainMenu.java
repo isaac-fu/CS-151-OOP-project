@@ -1,4 +1,8 @@
 package menu;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+
 import blackjack.BlackJack;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
@@ -14,9 +18,23 @@ import snake.SnakeGame;
 public class MainMenu {
     private Stage primaryStage;
     private String blackjack;
+    private String username;
 
-    public MainMenu(Stage primaryStage) {
+    private String snake1 = "0";
+    private String snake2 = "0";
+    private String snake3 = "0";
+    private String snake4 = "0";
+    private String snake5 = "0";
+
+    private String bj1 = "0";
+    private String bj2 = "0";
+    private String bj3 = "0";
+    private String bj4 = "0";
+    private String bj5 = "0";
+
+    public MainMenu(Stage primaryStage, String username) {
         this.primaryStage = primaryStage;
+        this.username = username;
     }
 
     public void start() {
@@ -29,7 +47,8 @@ public class MainMenu {
             
         Text title = new Text("Main Menu");
         title.setStyle("-fx-font-size: 48px; -fx-font-weight: bold;");
-        title.setTranslateX(length / 2 - 100);
+        title.setTranslateX(400);
+        title.setTranslateY(100);
 
         Group group = new Group();
         Scene scene = new Scene(group, length, width);
@@ -42,9 +61,58 @@ public class MainMenu {
         blackJackGameButton.setLayoutX(600);
         blackJackGameButton.setLayoutY(200);
 
+        File file = new File(System.getProperty("user.dir"), "src/main/resources/high_scores.txt");
+
+        try (BufferedReader br = new BufferedReader(new FileReader(file))){
+            String line;
+            while((line = br.readLine()) != null){
+                String[] credentials = line.split(",");
+                if (credentials[0].equals(username)) {
+                    // SNAKE scores
+                    String snake1 = credentials[1].trim();
+                    String snake2 = credentials[2].trim();
+                    String snake3 = credentials[3].trim();
+                    String snake4 = credentials[4].trim();
+                    String snake5 = credentials[5].trim();
+
+                    // BLACKJACK scores
+                    String bj1 = credentials[6].trim();
+                    String bj2 = credentials[7].trim();
+                    String bj3 = credentials[8].trim();
+                    String bj4 = credentials[9].trim();
+                    String bj5 = credentials[10].trim();
+
+                    this.snake1 = snake1;
+                    this.snake2 = snake2;   
+                    this.snake3 = snake3;
+                    this.snake4 = snake4;
+                    this.snake5 = snake5;
+
+                    this.bj1 = bj1;
+                    this.bj2 = bj2;
+                    this.bj3 = bj3;
+                    this.bj4 = bj4;
+                    this.bj5 = bj5;
 
 
-        group.getChildren().addAll(background, title, snakeGameButton, blackJackGameButton);
+                    break;
+                }
+            }
+
+        }catch(Exception ex){
+            ex.printStackTrace();
+
+        }
+
+        Text blackjackScore = new Text("Blackjack High Scores:\n1. " + bj1 + "\n2. " + bj2 + "\n3. " + bj3 + "\n4. " + bj4 + "\n5. " + bj5);
+                    blackjackScore.setTranslateX(50);
+                    blackjackScore.setTranslateY(150);
+                    
+                    Text snakeScore = new Text("Snake High Scores:\n1. " + snake1 + "\n2. " + snake2 + "\n3. " + snake3 + "\n4. " + snake4 + "\n5. " + snake5);
+                    snakeScore.setTranslateX(400);
+                    snakeScore.setTranslateY(150);
+
+        group.getChildren().addAll(background, title, snakeScore, blackjackScore, snakeGameButton, blackJackGameButton);
 
         snakeGameButton.addEventHandler(MouseEvent.MOUSE_CLICKED, e ->  {
             System.out.println("Snake Game Button Clicked");
