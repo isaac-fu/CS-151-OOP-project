@@ -63,4 +63,8 @@ public class PlayerAI extends Player {
     public boolean isDealer() {
         return isDealer;
     }
+
+    public int getLimit() {
+        return hitLimit;
+    }
 }

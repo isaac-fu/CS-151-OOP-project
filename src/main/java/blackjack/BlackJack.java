@@ -7,8 +7,13 @@ import javafx.beans.binding.Bindings;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
@@ -18,12 +23,13 @@ import javafx.stage.Stage;
 import menu.MainMenu;
 import snake.SnakeGame;
 
+// missing: lose/game over when money = 0, loading save (works?), fix win logic bugs, dealer hide card first round in the game
 public class BlackJack {
 
     private final Stage primaryStage;
     private MainMenu menu;
     private int turn; // 0, 1, 2, 3 for each player
-    private int maxScore; // initial 1000, 1000 for each win
+    public static int BLACKJACKHIGHSCORE = 1000; // initial 1000, 1000 for each win -> maybe in the future include money in score
 
     private Player dealer, user, bot1, bot2;
     private Deck deck;
@@ -36,28 +42,19 @@ public class BlackJack {
     private Text betText;
     private Text stats;
 
-    public BlackJack(Stage primaryStage, MainMenu main, String saveState) { // from MainMenu, add saveState string to menu
+    public BlackJack(Stage primaryStage, MainMenu main) { // from MainMenu, add saveState string to menu
         this.primaryStage = primaryStage;
         menu = main;
     }
 
-    private void loadSave(String save, Player p1, Player p2, Player p3, Player dealer) {
-        if (save == null)
-            return;
-        // initialize game based on string contents...
-        // alter Player objects (money, bet, hand) and turn var
-
-    }
-
     public void start() {
-        // Get screen bounds
+
         Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
         double screenWidth = screenBounds.getWidth();
         double screenHeight = screenBounds.getHeight();
 
         System.out.println("Black Jack Game started.");
 
-        // Root group for the scene
         Group root = new Group();
         Scene scene = new Scene(root, screenWidth, screenHeight);
 
@@ -65,21 +62,79 @@ public class BlackJack {
         primaryStage.setTitle("Black Jack");
         primaryStage.show();
 
-        startGame(scene, root);
+        showTitleScreen(scene, root);
+
+    }
+
+    private void showTitleScreen(Scene scene, Group root) {
+        root.getChildren().clear();
+
+        Text title = new Text("BlackJack");
+        title.setStyle("-fx-font-size: 64px; -fx-font-weight: bold;");
+        title.setFill(Color.BLACK);
+
+        Button newGameButton = new Button("New Game");
+        Button loadGameButton = new Button("Load Game");
+
+        TextField saveInput = new TextField();
+        saveInput.setPromptText("Paste save string here");
+        Button loadConfirmButton = new Button("Start Loaded Game");
+
+        saveInput.setVisible(false);
+        saveInput.setManaged(false);
+        loadConfirmButton.setVisible(false);
+        loadConfirmButton.setManaged(false);
+
+        double centerX = scene.getWidth() / 2.0;
+        double centerY = scene.getHeight() / 2.0;
+
+        title.setX(centerX - 170);
+        title.setY(centerY - 120);
+
+        newGameButton.setLayoutX(centerX - 60);
+        newGameButton.setLayoutY(centerY - 40);
+
+        loadGameButton.setLayoutX(centerX - 60);
+        loadGameButton.setLayoutY(centerY + 10);
+
+        saveInput.layoutXProperty().bind(
+                scene.widthProperty().divide(2).subtract(saveInput.widthProperty().divide(2))
+        );
+        saveInput.setLayoutY(centerY + 60);
+
+        loadConfirmButton.layoutXProperty().bind(
+                scene.widthProperty().divide(2).subtract(loadConfirmButton.widthProperty().divide(2))
+        );
+        loadConfirmButton.layoutYProperty().bind(saveInput.layoutYProperty().add(40));
+
+        newGameButton.setOnAction(e -> {
+            root.getChildren().clear();
+            startGame(scene, root); // your existing method
+        });
+
+        loadGameButton.setOnAction(e -> {
+            saveInput.setVisible(true);
+            saveInput.setManaged(true);
+            loadConfirmButton.setVisible(true);
+            loadConfirmButton.setManaged(true);
+        });
+
+        loadConfirmButton.setOnAction(e -> {
+            String saveString = saveInput.getText();
+            if (saveString == null || saveString.isEmpty()) {
+                return;
+            }
+            root.getChildren().clear();
+            loadGameFromSaveString(saveString, scene, root);
+        });
+
+        root.getChildren().addAll(title, newGameButton, loadGameButton, saveInput, loadConfirmButton);
     }
 
     private void startGame(Scene scene, Group root) {
-        save = new Button("Save Game");
-        next = new Button("Next Turn");
-        hit = new Button("Hit");
-        stand = new Button("Stand");
-        hit.setVisible(false);
-        stand.setVisible(false);
-        hit.setManaged(false);
-        stand.setManaged(false);
-        next.setDisable(true);
+        initButtons();
 
-        // players
+        // players (fresh game)
         dealer = new PlayerAI(17, true, 3);
         user   = new User(0);
         bot1   = new PlayerAI(16 + (int)(Math.random() * 5), false, 1);
@@ -88,135 +143,7 @@ public class BlackJack {
         deck = new Deck();
         deck.shuffle();
 
-        stats = new Text();
-        stats.setWrappingWidth(200);
-        stats.setY(100);
-
-        dealerView = new PlayerView(dealer, scene, this);
-        userView   = new PlayerView(user, scene, this);
-        bot1View   = new PlayerView(bot1, scene, this);
-        bot2View   = new PlayerView(bot2, scene, this);
-
-        save.setOnAction(e -> {
-            menu.saveBJ("");
-            menu.start();
-        });
-
-        initializeGroupPositions(dealerView.getHandGroup(), userView.getHandGroup(), bot1View.getHandGroup(), bot2View.getHandGroup(), scene);
-        initializeButtons(save, next, hit, stand, scene, userView.getHandGroup());
-
-        betField = new TextField();
-        betField.setPromptText("Enter your bet (current total: " + user.getMoney() + ")");
-        betButton = new Button("Bet");
-        betText = new Text("You have $" + user.getMoney());
-        betText.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
-        
-
-
-        root.getChildren().addAll(dealerView.getHandGroup(), userView.getHandGroup(), bot1View.getHandGroup(), bot2View.getHandGroup());
-        root.getChildren().addAll(save, next, stats, hit, stand, betField, betButton, betText);
-
-        betText.layoutXProperty().bind(
-            Bindings.createDoubleBinding(
-                () -> (scene.getWidth() - betText.getBoundsInLocal().getWidth()) / 2,
-                scene.widthProperty(),
-                betText.boundsInLocalProperty()
-            )
-        );
-
-        betText.layoutYProperty().bind(
-                scene.heightProperty().divide(2).subtract(60)
-        );
-        betField.layoutXProperty().bind(
-                scene.widthProperty().divide(2).subtract(betField.widthProperty().divide(2))
-        );
-        betField.layoutYProperty().bind(
-                scene.heightProperty().divide(2).subtract(40)
-        );
-
-        betButton.layoutXProperty().bind(
-                scene.widthProperty().divide(2).subtract(betButton.widthProperty().divide(2))
-        );
-        betButton.layoutYProperty().bind(
-                scene.heightProperty().divide(2).add(10)
-        );
-
-        betButton.setOnAction(e -> {
-            String text = betField.getText();
-            int bet;
-            try {
-                bet = Integer.parseInt(text);
-                if (bet < 1 || bet > user.getMoney())
-                    return;
-            } catch (NumberFormatException ex) {
-                return;
-            }
-
-            user.bet(bet);
-            bot1.bet((int)(Math.random()*301));
-            bot2.bet((int)(Math.random()*301));
-
-            betField.setVisible(false);
-            betField.setManaged(false);
-            betButton.setVisible(false);
-            betButton.setManaged(false);
-            betText.setVisible(false);
-            betText.setManaged(false);
-
-            dealInitialHands(user, bot1, bot2, dealer, deck);
-            updateStats(stats, user, bot1, bot2, dealer);
-
-            userView.showInfo();
-            bot1View.showInfo();
-            bot2View.showInfo();
-            dealerView.showInfo();
-
-            userView.updateBustOverlay();
-            bot1View.updateBustOverlay();
-            bot2View.updateBustOverlay();
-            dealerView.updateBustOverlay();
-
-            next.setDisable(false);
-        });
-
-        next.setOnAction(e -> {
-            if (gameIsOver(user, bot1, bot2, dealer) || dealer.getGameState() == 2 || dealer.getGameState() == 3) {
-                for (Player winner : getWinners(user, bot1, bot2, dealer))
-                    winner.claimBet();
-                for (Player loser : getLosers(user, bot1, bot2, dealer))
-                    loser.claimBet();
-                userView.updateNameAndMoney();
-                bot1View.updateNameAndMoney();
-                bot2View.updateNameAndMoney();
-                dealerView.updateNameAndMoney();
-
-                System.out.println("Round over");
-
-                startNewRound();
-                return;
-            }
-
-            userView.updateNameAndMoney();
-            bot1View.updateNameAndMoney();
-            bot2View.updateNameAndMoney();
-            dealerView.updateNameAndMoney();
-
-            if (turn == 0)
-                userTurn(user, deck, hit, stand, stats, bot1, bot2, dealer, userView);
-            else if (turn == 1)
-                bot1Turn(bot1, deck);
-            else if (turn == 2)
-                bot2Turn(bot2, deck);
-            else if (turn == 3) {
-                dealerTurn(dealer, deck);
-            }
-
-            updateStats(stats, user, bot1, bot2, dealer);
-            userView.updateBustOverlay();
-            bot1View.updateBustOverlay();
-            bot2View.updateBustOverlay();
-            dealerView.updateBustOverlay();
-        });
+        setupGameUIAfterPlayers(scene, root);
     }
 
     private void startNewRound() {
@@ -246,6 +173,7 @@ public class BlackJack {
 
         // reset stats text
         stats.setText("");
+        betText.setText("You have $" + user.getMoney());
 
         // show bet UI again
         betField.clear();
@@ -259,6 +187,10 @@ public class BlackJack {
         // disable next / hide hit & stand
         next.setDisable(true);
         hideButtons(hit, stand);
+        userView.hideInfo();
+        bot1View.hideInfo();
+        bot2View.hideInfo();
+        dealerView.hideInfo();
     }
 
     private void dealInitialHands(Player user, Player bot1, Player bot2, Player dealer, Deck deck) {
@@ -457,4 +389,392 @@ public class BlackJack {
             p.setGameState(3);
         return losers;
     }
+
+    private String encodeCard(Card c) {
+        return c.getRank() + "-" + c.getSuit();
+    }
+
+    private String encodeHand(Iterable<Card> hand) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("[");
+        boolean first = true;
+        for (Card c : hand) {
+            if (!first) sb.append(",");
+            first = false;
+            sb.append("\"").append(encodeCard(c)).append("\"");
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    private Card decodeCard(String code) {
+        if (code == null || code.isEmpty()) return null;
+
+        String[] parts = code.split("-");
+        if (parts.length != 2) return null;
+
+        int rank = Integer.parseInt(parts[0]);
+        int suit = Integer.parseInt(parts[1]);
+
+        return new Card(rank, suit); // ✔ matches your constructor
+    }
+
+    private void showSaveDialog(String saveString) {
+        // copy to clipboard
+        Clipboard clipboard = Clipboard.getSystemClipboard();
+        ClipboardContent content = new ClipboardContent();
+        content.putString(saveString);
+        clipboard.setContent(content);
+
+        // show in a dialog with a text area
+        TextArea area = new TextArea(saveString);
+        area.setEditable(true);      // let user select / edit if they want
+        area.setWrapText(true);
+        area.setPrefColumnCount(40);
+        area.setPrefRowCount(6);
+
+        Alert alert = new Alert(AlertType.INFORMATION);
+        alert.setTitle("BlackJack Save");
+        alert.setHeaderText("Your save code has been copied to the clipboard.\nYou can also copy it from below:");
+        alert.getDialogPane().setContent(area);
+        alert.showAndWait();
+    }
+
+    private String buildSaveString() {
+        // turn|user|bot1|bot2|dealer
+        StringBuilder sb = new StringBuilder();
+        sb.append(turn).append("|");
+        sb.append(encodePlayer(user)).append("|");
+        sb.append(encodePlayer(bot1)).append("|");
+        sb.append(encodePlayer(bot2)).append("|");
+        sb.append(encodePlayer(dealer));
+        return sb.toString();
+    }
+
+
+    private void loadGameFromSaveString(String saveString, Scene scene, Group root) {
+        try {
+            // turn|user|bot1|bot2|dealer
+            String[] chunks = saveString.split("\\|");
+            if (chunks.length != 5) {
+                startGame(scene, root);
+                return;
+            }
+
+            this.turn = Integer.parseInt(chunks[0]);
+
+            root.getChildren().clear();
+
+            // init buttons (same as startGame)
+            save  = new Button("Save Game");
+            next  = new Button("Next Turn");
+            hit   = new Button("Hit");
+            stand = new Button("Stand");
+            hit.setVisible(false);
+            stand.setVisible(false);
+            hit.setManaged(false);
+            stand.setManaged(false);
+            next.setDisable(true);
+
+            // decode players in fixed order
+            user   = decodePlayer(chunks[1]); // turnID 0
+            bot1   = decodePlayer(chunks[2]); // turnID 1
+            bot2   = decodePlayer(chunks[3]); // turnID 2
+            dealer = decodePlayer(chunks[4]); // turnID 3 (AI with isDealer=1)
+
+            // basic safety: if any decode failed, fall back to new game
+            if (user == null || bot1 == null || bot2 == null || dealer == null) {
+                startGame(scene, root);
+                return;
+            }
+
+            deck = new Deck();
+            deck.shuffle(); // you could extend save format later to include deck too
+
+            setupGameUIAfterPlayers(scene, root);
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            startGame(scene, root);
+        }
+    }
+
+    private void setupGameUIAfterPlayers(Scene scene, Group root) {
+        stats = new Text();
+        stats.setWrappingWidth(200);
+        stats.setY(100);
+
+        dealerView = new PlayerView(dealer, scene, this);
+        userView   = new PlayerView(user, scene, this);
+        bot1View   = new PlayerView(bot1, scene, this);
+        bot2View   = new PlayerView(bot2, scene, this);
+
+        save.setOnAction(e -> {
+            String saveString = buildSaveString();
+            showSaveDialog(saveString);
+            menu.start();
+        });
+
+        initializeGroupPositions(
+                dealerView.getHandGroup(),
+                userView.getHandGroup(),
+                bot1View.getHandGroup(),
+                bot2View.getHandGroup(),
+                scene
+        );
+        initializeButtons(save, next, hit, stand, scene, userView.getHandGroup());
+
+        betField = new TextField();
+        betField.setPromptText("Enter your bet (current total: " + user.getMoney() + ")");
+        betButton = new Button("Bet");
+        betText = new Text("You have $" + user.getMoney());
+        betText.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+
+        root.getChildren().addAll(
+                dealerView.getHandGroup(),
+                userView.getHandGroup(),
+                bot1View.getHandGroup(),
+                bot2View.getHandGroup()
+        );
+        root.getChildren().addAll(save, next, stats, hit, stand, betField, betButton, betText);
+
+        // center betText
+        betText.layoutXProperty().bind(
+            Bindings.createDoubleBinding(
+                () -> (scene.getWidth() - betText.getBoundsInLocal().getWidth()) / 2,
+                scene.widthProperty(),
+                betText.boundsInLocalProperty()
+            )
+        );
+        betText.layoutYProperty().bind(
+                scene.heightProperty().divide(2).subtract(60)
+        );
+
+        betField.layoutXProperty().bind(
+                scene.widthProperty().divide(2).subtract(betField.widthProperty().divide(2))
+        );
+        betField.layoutYProperty().bind(
+                scene.heightProperty().divide(2).subtract(40)
+        );
+
+        betButton.layoutXProperty().bind(
+                scene.widthProperty().divide(2).subtract(betButton.widthProperty().divide(2))
+        );
+        betButton.layoutYProperty().bind(
+                scene.heightProperty().divide(2).add(10)
+        );
+
+        // --- Decide if we're in betting phase or mid-round ---
+
+        boolean roundAlreadyStarted =
+                !user.getHand().isEmpty() ||
+                !bot1.getHand().isEmpty() ||
+                !bot2.getHand().isEmpty() ||
+                !dealer.getHand().isEmpty() ||
+                user.getBet()  > 0 ||
+                bot1.getBet()  > 0 ||
+                bot2.getBet()  > 0;
+
+        if (roundAlreadyStarted) {
+            // ✅ LOADED MID-ROUND (or saved in middle of a round):
+            // hide betting UI, show info, enable next
+
+            betField.setVisible(false);
+            betField.setManaged(false);
+            betButton.setVisible(false);
+            betButton.setManaged(false);
+            betText.setVisible(false);
+            betText.setManaged(false);
+
+            userView.showInfo();
+            bot1View.showInfo();
+            bot2View.showInfo();
+            dealerView.showInfo();
+
+            userView.updateNameAndMoney();
+            bot1View.updateNameAndMoney();
+            bot2View.updateNameAndMoney();
+            dealerView.updateNameAndMoney();
+
+            updateStats(stats, user, bot1, bot2, dealer);
+            userView.updateBustOverlay();
+            bot1View.updateBustOverlay();
+            bot2View.updateBustOverlay();
+            dealerView.updateBustOverlay();
+
+            next.setDisable(false);   // you can continue the round
+        } else {
+            // ✅ BETWEEN ROUNDS (new game or saved outside a round):
+            // show betting UI, wait for player to bet, then deal cards
+
+            userView.hideInfo();
+            bot1View.hideInfo();
+            bot2View.hideInfo();
+            dealerView.hideInfo();
+
+            // betting handler: same as before
+            betButton.setOnAction(e -> {
+                String text = betField.getText();
+                int bet;
+                try {
+                    bet = Integer.parseInt(text);
+                    if (bet < 1 || bet > user.getMoney())
+                        return;
+                } catch (NumberFormatException ex) {
+                    return;
+                }
+
+                user.bet(bet);
+                bot1.bet((int)(Math.random() * 301));
+                bot2.bet((int)(Math.random() * 301));
+
+                betField.setVisible(false);
+                betField.setManaged(false);
+                betButton.setVisible(false);
+                betButton.setManaged(false);
+                betText.setVisible(false);
+                betText.setManaged(false);
+
+                dealInitialHands(user, bot1, bot2, dealer, deck);
+                updateStats(stats, user, bot1, bot2, dealer);
+
+                userView.showInfo();
+                bot1View.showInfo();
+                bot2View.showInfo();
+                dealerView.showInfo();
+
+                userView.updateBustOverlay();
+                bot1View.updateBustOverlay();
+                bot2View.updateBustOverlay();
+                dealerView.updateBustOverlay();
+
+                next.setDisable(false);
+            });
+        }
+
+        // next button handler stays the same as you already have (using turn, gameIsOver, etc.)
+        next.setOnAction(e -> {
+            if (gameIsOver(user, bot1, bot2, dealer) || dealer.getGameState() == 2 || dealer.getGameState() == 3) {
+                for (Player winner : getWinners(user, bot1, bot2, dealer))
+                    winner.claimBet();
+                for (Player loser : getLosers(user, bot1, bot2, dealer))
+                    loser.claimBet();
+                userView.updateNameAndMoney();
+                bot1View.updateNameAndMoney();
+                bot2View.updateNameAndMoney();
+                dealerView.updateNameAndMoney();
+
+                System.out.println("Round over");
+
+                startNewRound();
+                return;
+            }
+
+            userView.updateNameAndMoney();
+            bot1View.updateNameAndMoney();
+            bot2View.updateNameAndMoney();
+            dealerView.updateNameAndMoney();
+
+            if (turn == 0)
+                userTurn(user, deck, hit, stand, stats, bot1, bot2, dealer, userView);
+            else if (turn == 1)
+                bot1Turn(bot1, deck);
+            else if (turn == 2)
+                bot2Turn(bot2, deck);
+            else if (turn == 3)
+                dealerTurn(dealer, deck);
+
+            updateStats(stats, user, bot1, bot2, dealer);
+            userView.updateBustOverlay();
+            bot1View.updateBustOverlay();
+            bot2View.updateBustOverlay();
+            dealerView.updateBustOverlay();
+        });
+    }
+
+
+    private void initButtons() {
+        save  = new Button("Save Game");
+        next  = new Button("Next Turn");
+        hit   = new Button("Hit");
+        stand = new Button("Stand");
+        hit.setVisible(false);
+        stand.setVisible(false);
+        hit.setManaged(false);
+        stand.setManaged(false);
+        next.setDisable(true);
+    }
+
+    private String encodePlayer(Player p) {
+        StringBuilder sb = new StringBuilder();
+
+        boolean isAI = p instanceof PlayerAI;
+        String type = isAI ? "AI" : "USER";
+
+        sb.append(type).append(",")
+        .append(p.getTurnID()).append(",")
+        .append(p.getName()).append(",")
+        .append(p.getMoney()).append(",")
+        .append(p.getBet()).append(",")
+        .append(p.getGameState()).append(",");
+
+        int limit = -1;
+        int dealerFlag = 0;
+
+        if (isAI) {
+            PlayerAI ai = (PlayerAI)p;
+            limit = ai.getLimit();                
+            dealerFlag = ai.isDealer() ? 1 : 0;
+        }
+
+        sb.append(limit).append(",")
+        .append(dealerFlag);
+
+        for (Card c : p.getHand()) {
+            sb.append(",").append(encodeCard(c));  // rank-suit
+        }
+
+        return sb.toString();
+    }
+
+
+    private Player decodePlayer(String encoded) {
+        String[] parts = encoded.split(",");
+        if (parts.length < 8) return null;
+
+        int idx = 0;
+
+        String type = parts[idx++];
+        int id = Integer.parseInt(parts[idx++]);
+        String name = parts[idx++];
+        int money = Integer.parseInt(parts[idx++]);
+        int bet = Integer.parseInt(parts[idx++]);
+        int gameState = Integer.parseInt(parts[idx++]);
+        int limit = Integer.parseInt(parts[idx++]);
+        int dealerFlag = Integer.parseInt(parts[idx++]);
+
+        Player p;
+
+        if (type.equals("AI")) {
+            PlayerAI ai = new PlayerAI(limit, dealerFlag == 1, id);
+            p = ai;
+        } else {
+            p = new User(id);
+        }
+
+        p.setName(name);
+        p.setMoney(money);
+        p.bet(bet);
+        p.setGameState(gameState);
+
+        p.getHand().clear();
+
+        while (idx < parts.length) {
+            Card c = decodeCard(parts[idx++]);
+            if (c != null) p.getHand().add(c);
+        }
+
+        return p;
+    }
+
 }

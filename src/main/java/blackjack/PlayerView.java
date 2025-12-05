@@ -36,7 +36,6 @@ public class PlayerView {
         moneyText.setFill(Color.BLACK);
         moneyText.setStyle("-fx-font-size: 14px;");
 
-        // position name above origin, money just below name
         nameText.setTranslateY(-10);
         moneyText.setTranslateY(10);
 
@@ -48,6 +47,7 @@ public class PlayerView {
 
         handGroup.getChildren().addAll(nameText, moneyText, bustX);
 
+        // Listener for future changes
         player.getHand().addListener((ListChangeListener<Card>) change -> {
             while (change.next()) {
                 if (change.wasAdded()) {
@@ -66,6 +66,10 @@ public class PlayerView {
             }
             relayoutCards();
         });
+        for (Card c : player.getHand()) {
+            addCardNodeFor(c);
+        }
+        relayoutCards();
     }
 
     public Group getHandGroup() {
