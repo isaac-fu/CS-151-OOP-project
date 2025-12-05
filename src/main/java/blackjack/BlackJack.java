@@ -7,8 +7,13 @@ import javafx.beans.binding.Bindings;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
@@ -18,12 +23,13 @@ import javafx.stage.Stage;
 import menu.MainMenu;
 import snake.SnakeGame;
 
+// missing: lose/game over when money = 0, loading save, fix win logic bugs
 public class BlackJack {
 
     private final Stage primaryStage;
     private MainMenu menu;
     private int turn; // 0, 1, 2, 3 for each player
-    private int maxScore; // initial 1000, 1000 for each win
+    public static int BLACKJACKHIGHSCORE = 1000; // initial 1000, 1000 for each win
 
     private Player dealer, user, bot1, bot2;
     private Deck deck;
@@ -50,14 +56,13 @@ public class BlackJack {
     }
 
     public void start() {
-        // Get screen bounds
+
         Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
         double screenWidth = screenBounds.getWidth();
         double screenHeight = screenBounds.getHeight();
 
         System.out.println("Black Jack Game started.");
 
-        // Root group for the scene
         Group root = new Group();
         Scene scene = new Scene(root, screenWidth, screenHeight);
 
@@ -65,10 +70,69 @@ public class BlackJack {
         primaryStage.setTitle("Black Jack");
         primaryStage.show();
 
-        startGame(scene, root);
+        showTitleScreen(scene, root);
+
+        // // Get screen bounds
+        // Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
+        // double screenWidth = screenBounds.getWidth();
+        // double screenHeight = screenBounds.getHeight();
+
+        // System.out.println("Black Jack Game started.");
+
+        // // Root group for the scene
+        // Group root = new Group();
+        // Scene scene = new Scene(root, screenWidth, screenHeight);
+
+        // primaryStage.setScene(scene);
+        // primaryStage.setTitle("Black Jack");
+        // primaryStage.show();
+
+        // startGame(scene, root);
+    }
+
+    private void showTitleScreen(Scene scene, Group root) {
+        root.getChildren().clear();
+
+        Text title = new Text("BlackJack");
+        title.setStyle("-fx-font-size: 64px; -fx-font-weight: bold;");
+        title.setFill(Color.BLACK);
+
+        Button newGameButton = new Button("New Game");
+        Button loadGameButton = new Button("Load Game");
+
+        // simple positioning (roughly centered)
+        double centerX = scene.getWidth() / 2.0;
+        double centerY = scene.getHeight() / 2.0;
+
+        // title
+        title.setX(centerX - 160);  // tweak these offsets if needed
+        title.setY(centerY - 100);
+
+        // buttons
+        newGameButton.setLayoutX(centerX - 60);
+        newGameButton.setLayoutY(centerY - 20);
+
+        loadGameButton.setLayoutX(centerX - 60);
+        loadGameButton.setLayoutY(centerY + 30);
+
+        // actions
+        newGameButton.setOnAction(e -> {
+            root.getChildren().clear();
+            startGame(scene, root);
+        });
+
+        loadGameButton.setOnAction(e -> {
+            // later: parse saved state string and restore game
+            // for now, maybe just call startGame or leave as TODO
+            // String save = menu.getBJSave(); // example if you store it there
+            // loadSave(save, ...);
+        });
+
+        root.getChildren().addAll(title, newGameButton, loadGameButton);
     }
 
     private void startGame(Scene scene, Group root) {
+        root.getChildren().clear();
         save = new Button("Save Game");
         next = new Button("Next Turn");
         hit = new Button("Hit");
@@ -98,7 +162,9 @@ public class BlackJack {
         bot2View   = new PlayerView(bot2, scene, this);
 
         save.setOnAction(e -> {
-            menu.saveBJ("");
+            String saveState = gameToJson();
+            menu.saveBJ(saveState);
+            showSaveDialog(saveState);
             menu.start();
         });
 
@@ -108,7 +174,8 @@ public class BlackJack {
         betField = new TextField();
         betField.setPromptText("Enter your bet (current total: " + user.getMoney() + ")");
         betButton = new Button("Bet");
-        betText = new Text("You have $" + user.getMoney());
+        betText = new Text();
+        betText.setText("You have $" + user.getMoney());
         betText.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
         
 
@@ -246,6 +313,7 @@ public class BlackJack {
 
         // reset stats text
         stats.setText("");
+        betText.setText("You have $" + user.getMoney());
 
         // show bet UI again
         betField.clear();
@@ -456,5 +524,80 @@ public class BlackJack {
         for (Player p : losers)
             p.setGameState(3);
         return losers;
+    }
+
+    private String encodeCard(Card c) {
+        String rank = c.rankToString();      // e.g. "A", "10", "K"
+        String suit = c.suitToString();     // e.g. "hearts", "diamonds"
+        char suitChar;
+        switch (suit) {
+            case "hearts":   suitChar = 'H'; break;
+            case "diamonds": suitChar = 'D'; break;
+            case "clubs":    suitChar = 'C'; break;
+            case "spades":   suitChar = 'S'; break;
+            default:         suitChar = '?';
+        }
+        return rank + suitChar;
+    }
+
+    private String encodeHand(Iterable<Card> hand) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("[");
+        boolean first = true;
+        for (Card c : hand) {
+            if (!first) sb.append(",");
+            first = false;
+            sb.append("\"").append(encodeCard(c)).append("\"");
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    private String playerToJson(Player p) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("{");
+        sb.append("\"id\":").append(p.getTurnID()).append(",");
+        sb.append("\"name\":\"").append(p.getName()).append("\",");
+        sb.append("\"money\":").append(p.getMoney()).append(",");
+        sb.append("\"bet\":").append(p.getBet()).append(",");
+        sb.append("\"gameState\":").append(p.getGameState()).append(",");
+        sb.append("\"hand\":").append(encodeHand(p.getHand()));
+        sb.append("}");
+        return sb.toString();
+    }
+
+    private String gameToJson() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("{");
+        sb.append("\"turn\":").append(turn).append(",");
+        sb.append("\"players\":[");
+        sb.append(playerToJson(user)).append(",");
+        sb.append(playerToJson(bot1)).append(",");
+        sb.append(playerToJson(bot2)).append(",");
+        sb.append(playerToJson(dealer));
+        sb.append("]");
+        sb.append("}");
+        return sb.toString();
+    }
+
+    private void showSaveDialog(String saveString) {
+        // copy to clipboard
+        Clipboard clipboard = Clipboard.getSystemClipboard();
+        ClipboardContent content = new ClipboardContent();
+        content.putString(saveString);
+        clipboard.setContent(content);
+
+        // show in a dialog with a text area
+        TextArea area = new TextArea(saveString);
+        area.setEditable(true);      // let user select / edit if they want
+        area.setWrapText(true);
+        area.setPrefColumnCount(40);
+        area.setPrefRowCount(6);
+
+        Alert alert = new Alert(AlertType.INFORMATION);
+        alert.setTitle("BlackJack Save");
+        alert.setHeaderText("Your save code has been copied to the clipboard.\nYou can also copy it from below:");
+        alert.getDialogPane().setContent(area);
+        alert.showAndWait();
     }
 }
