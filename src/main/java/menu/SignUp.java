@@ -12,6 +12,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
 import javafx.stage.Screen;
@@ -71,6 +72,12 @@ public class SignUp {
                 group.setTranslateX(400);
                 group.setTranslateY(200);
 
+                root.addColumn(0, signUp, user, usernameField, pass, passwordField, signUpButton);
+
+                Text errorMessage = new Text();
+                errorMessage.setFill(Color.RED);
+                root.addRow(7, errorMessage);
+
                 signUpButton.addEventHandler(javafx.scene.input.MouseEvent.MOUSE_CLICKED, e ->  {
                     System.out.println("Sign Up Button Clicked");
                     
@@ -82,17 +89,28 @@ public class SignUp {
                                 while ((line = br.readLine()) != null) {
                                         String[] credentials = line.split(",");
                                         // Make sure that checks everythin within user_accounts.txt
+                                        String username = usernameField.getText().trim();
+                                        String password = passwordField.getText().trim();
                                         for (int i = 0; i < credentials.length; i+=2) {
                                                 String storedUsername = credentials[i].trim();
+                                                if(username.length() <= 3) {
+                                                        errorMessage.setText("Username must be longer than 3 characters.");
+                                                        signinSuccess = false;
+                                                }
+                                                if(password.length() <= 3) {
+                                                        errorMessage.setText("Password must be longer than 3 characters.");
+                                                        signinSuccess = false;
+                                                }
                                                 if (storedUsername.equals(usernameField.getText())) {
                                                         // Username already exists
                                                         signinSuccess = false;
-                                                        break;
+                                                        errorMessage.setText("Username already exists. Please choose a different one.");
                                                 }
                                         }
                                 }
 
                                 if (signinSuccess == true) {
+                                        errorMessage.setText("");
                                         FileWriter writer = new FileWriter(userFile, true);
                                         writer.write("\n" + usernameField.getText() + "," + passwordField.getText() + ",");
                                         writer.close();
@@ -117,9 +135,6 @@ public class SignUp {
 
                 // Set up and display the stage
                 Scene scene = new Scene(group, length, width);
-
-                root.addColumn(0, signUp, user, usernameField, pass, passwordField, signUpButton);
-
 
         primaryStage.setScene(scene);
         primaryStage.setTitle("Sign Up");
