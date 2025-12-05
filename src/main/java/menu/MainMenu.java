@@ -47,19 +47,31 @@ public class MainMenu {
             
         Text title = new Text("Main Menu");
         title.setStyle("-fx-font-size: 48px; -fx-font-weight: bold;");
-        title.setTranslateX(400);
+        title.setTranslateX(length / 2 - 100);
         title.setTranslateY(100);
 
         Group group = new Group();
+
+        Button mainMenuButton = new Button("Main Menu");
+                        mainMenuButton.setPrefHeight(40);
+                        mainMenuButton.setPrefWidth(100);
+                        mainMenuButton.setTranslateX(-200);
+                        mainMenuButton.setTranslateY(-200);
+
         Scene scene = new Scene(group, length, width);
 
+
         Button snakeGameButton = new Button("Play Snake");
-        snakeGameButton.setLayoutX(400);
-        snakeGameButton.setLayoutY(200);
+        snakeGameButton.setPrefHeight(100);
+        snakeGameButton.setPrefWidth(300);
+        snakeGameButton.setLayoutX(0);
+        snakeGameButton.setLayoutY(700);
 
         Button blackJackGameButton = new Button("Play BlackJack");
-        blackJackGameButton.setLayoutX(600);
-        blackJackGameButton.setLayoutY(200);
+        blackJackGameButton.setPrefHeight(100);
+        blackJackGameButton.setPrefWidth(300);
+        blackJackGameButton.setLayoutX(0);
+        blackJackGameButton.setLayoutY(350);
 
         File file = new File(System.getProperty("user.dir"), "src/main/resources/high_scores.txt");
 
@@ -105,12 +117,15 @@ public class MainMenu {
         }
 
         Text blackjackScore = new Text("Blackjack High Scores:\n1. " + bj1 + "\n2. " + bj2 + "\n3. " + bj3 + "\n4. " + bj4 + "\n5. " + bj5);
-                    blackjackScore.setTranslateX(50);
+                blackjackScore.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+
+                    blackjackScore.setTranslateX(0);
                     blackjackScore.setTranslateY(150);
                     
                     Text snakeScore = new Text("Snake High Scores:\n1. " + snake1 + "\n2. " + snake2 + "\n3. " + snake3 + "\n4. " + snake4 + "\n5. " + snake5);
-                    snakeScore.setTranslateX(400);
-                    snakeScore.setTranslateY(150);
+                    snakeScore.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+                    snakeScore.setTranslateX(0);
+                    snakeScore.setTranslateY(500);
 
         group.getChildren().addAll(background, title, snakeScore, blackjackScore, snakeGameButton, blackJackGameButton);
 

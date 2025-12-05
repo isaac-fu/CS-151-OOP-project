@@ -101,21 +101,13 @@ public class App extends Application {
                 avatar.setTranslateY(0);
                 avatar.getChildren().add(root);
 
-                Button toolbar = new Button("Toolbar");
-                        toolbar.setPrefHeight(40);
-                        toolbar.setPrefWidth(100);
-                        toolbar.setTranslateX(-200);
-                        toolbar.setTranslateY(-200);
                 
 
                 Group group = new Group();
-                group.getChildren().addAll(background, smallerBackground, root, avatar, toolbar);
+                group.getChildren().addAll(background, smallerBackground, root, avatar);
 
                 group.setTranslateX(400);
                 group.setTranslateY(300);
-
-                toolbar.setTranslateX(-400);
-                toolbar.setTranslateY(-300);
 
                 // Set up and display the stage
                 Scene scene = new Scene(group, length, width);

@@ -1,9 +1,9 @@
 package menu;
+//import java.App;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
-
 import javafx.geometry.Insets;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
@@ -66,8 +66,15 @@ public class SignUp {
                         signUpButton.setPrefHeight(75);
                         signUpButton.setPrefWidth(500);
 
+                Button startMenuButton = new Button("Start Menu");
+                        startMenuButton.setPrefHeight(50);
+                        startMenuButton.setPrefWidth(100);
+                        startMenuButton.setTranslateX(length/2 -100);
+                        startMenuButton.setTranslateY(300);
+
+
                 Group group = new Group();
-                group.getChildren().addAll(background,smallerBackground, root);
+                group.getChildren().addAll(background,smallerBackground, startMenuButton, root);
 
                 group.setTranslateX(400);
                 group.setTranslateY(200);
@@ -77,6 +84,11 @@ public class SignUp {
                 Text errorMessage = new Text();
                 errorMessage.setFill(Color.RED);
                 root.addRow(7, errorMessage);
+
+                startMenuButton.addEventHandler(javafx.scene.input.MouseEvent.MOUSE_CLICKED, e ->{
+                        //App app = new App(primaryStage);
+                        //app.start();
+                });
 
                 signUpButton.addEventHandler(javafx.scene.input.MouseEvent.MOUSE_CLICKED, e ->  {
                     System.out.println("Sign Up Button Clicked");
@@ -120,7 +132,7 @@ public class SignUp {
 
                                         File highScoreFile = new File(System.getProperty("user.dir"), "src/main/resources/high_scores.txt");
                                         FileWriter other = new FileWriter(highScoreFile, true);
-                                        other.write("\n" + username + ",1000,1000,1000,1000,1000,1000,1000,1000,1000,1000");
+                                        other.write("\n" + username + ",1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,");
 
                                         other.close();
                                         System.out.println("Sign Up Successful!");
