@@ -110,18 +110,21 @@ public class SignUp {
                                 }
 
                                 if (signinSuccess == true) {
+                                        String username = usernameField.getText().trim();
+                                        String password = passwordField.getText().trim();
+
                                         errorMessage.setText("");
                                         FileWriter writer = new FileWriter(userFile, true);
-                                        writer.write("\n" + usernameField.getText() + "," + passwordField.getText() + ",");
+                                        writer.write("\n" + username + "," + password + ",");
                                         writer.close();
 
                                         File highScoreFile = new File(System.getProperty("user.dir"), "src/main/resources/high_scores.txt");
                                         FileWriter other = new FileWriter(highScoreFile, true);
-                                        other.write("\n" + usernameField.getText() + ",1000,1000,1000,1000,1000,1000,1000,1000,1000,1000");
+                                        other.write("\n" + username + ",1000,1000,1000,1000,1000,1000,1000,1000,1000,1000");
 
                                         other.close();
                                         System.out.println("Sign Up Successful!");
-                                        MainMenu mainMenu = new MainMenu(primaryStage);
+                                        MainMenu mainMenu = new MainMenu(primaryStage, username);
                                         mainMenu.start();
                                 } else {
                                         //temporary failure message

@@ -139,19 +139,18 @@ public class App extends Application {
                                 while ((line = br.readLine()) != null) {
                                         String[] credentials = line.split(",");
                                         // Make sure that checks everythin within user_accounts.txt
-                                        for (int i = 0; i < credentials.length; i+=2) {
-                                                String storedUsername = credentials[i].trim();
-                                                String storedPassword = credentials[i+1].trim();
-                                                if (storedUsername.equals(usernameField.getText()) && storedPassword.equals(passwordField.getText())) {
+                                                if (credentials[0].equals(usernameField.getText()) && credentials[1].equals(passwordField.getText())) {
                                                         loginSuccess = true;
                                                         break;
                                                 }
-                                        }
+                
+                                        
                                 }
                                 if (loginSuccess) {
                                         //temporary success message
+                                        String username = usernameField.getText();
                                         System.out.println("Login Successful!");
-                                        MainMenu mainMenu = new MainMenu(primaryStage);
+                                        MainMenu mainMenu = new MainMenu(primaryStage, username);
                                         mainMenu.start();
                                 } else {
                                         //temporary failure message
