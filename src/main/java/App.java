@@ -126,6 +126,10 @@ public class App extends Application {
                 root.setTranslateY(50);
                 signUpButton.setTranslateX(-200);
 
+                Text loginFail = new Text();
+                loginFail.setFill(javafx.scene.paint.Color.RED);
+                root.addRow(6, loginFail);
+
                 logInButton.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
                         System.out.println("Log In Button Clicked");
                         File file = new File(System.getProperty("user.dir"), "src/main/resources/user_accounts.txt");
@@ -151,7 +155,7 @@ public class App extends Application {
                                         mainMenu.start();
                                 } else {
                                         //temporary failure message
-                                        System.out.println("Invalid Username or Password.");
+                                        loginFail.setText("Invalid Username or Password.");
                                 }
                         } catch (Exception ex) {
                                 ex.printStackTrace();
