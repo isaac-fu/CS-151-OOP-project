@@ -40,7 +40,7 @@ public class MainMenu {
 
         snakeGameButton.addEventHandler(MouseEvent.MOUSE_CLICKED, e ->  {
             System.out.println("Snake Game Button Clicked");
-            // Call Snake class here
+            // Call Snake class hzere
             SnakeGame snake = new SnakeGame(primaryStage);
             snake.start();
 

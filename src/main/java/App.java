@@ -18,6 +18,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.text.Text;
 import javafx.scene.control.Control;
 import javafx.scene.control.PasswordField;
+import javafx.scene.shape.*;
 
 
 /*General Design Structure. 
@@ -62,11 +63,41 @@ public class App extends Application {
                         logInButton.setPrefHeight(75);
                         logInButton.setPrefWidth(300);
 
+                Group avatar = new Group();
+
+                Circle avatarCircle = new Circle();
+                avatarCircle.setRadius(125);
+                avatarCircle.setFill(javafx.scene.paint.Color.LIGHTGRAY);
+
+                Circle avatarHead = new Circle();
+                avatarHead.setRadius(50);
+                avatarHead.setFill(javafx.scene.paint.Color.GRAY);
+                avatarHead.setTranslateY(-50);
+
+                Circle avatarBody = new Circle();
+                avatarBody.setRadius(100);
+                avatarBody.setFill(javafx.scene.paint.Color.GRAY);
+                avatarBody.setTranslateY(125);
+
+
+                avatar.getChildren().addAll(avatarCircle, avatarHead, avatarBody);
+
+                Circle clip = new Circle();
+                clip.setRadius(125);
+                avatar.setClip(clip);
+
+                
+                avatar.setTranslateX(350);
+                avatar.setTranslateY(-50);
+                avatar.getChildren().add(root);
+
+
+
                 Group group = new Group();
-                group.getChildren().add(root);
+                group.getChildren().addAll(root, avatar);
 
                 group.setTranslateX(400);
-                group.setTranslateY(200);
+                group.setTranslateY(300);
 
                 // Set up and display the stage
                 Scene scene = new Scene(group, length, width);
@@ -84,9 +115,9 @@ public class App extends Application {
                                 while ((line = br.readLine()) != null) {
                                         String[] credentials = line.split(",");
                                         // Make sure that checks everythin within user_accounts.txt
-                                        if (credentials.length == 2) {
-                                                String storedUsername = credentials[0].trim();
-                                                String storedPassword = credentials[1].trim();
+                                        for (int i = 0; i < credentials.length; i+=2) {
+                                                String storedUsername = credentials[i].trim();
+                                                String storedPassword = credentials[i+1].trim();
                                                 if (storedUsername.equals(usernameField.getText()) && storedPassword.equals(passwordField.getText())) {
                                                         loginSuccess = true;
                                                         break;
