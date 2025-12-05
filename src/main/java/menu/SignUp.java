@@ -1,4 +1,9 @@
 package menu;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
@@ -7,7 +12,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 public class SignUp {
@@ -26,12 +33,26 @@ public class SignUp {
                 root.setPadding(new Insets(100));
 
                 // Get screen dimensions for any device
-                Rectangle2D screenBounds = javafx.stage.Screen.getPrimary().getVisualBounds();
-                double length = screenBounds.getWidth();
-                double width = screenBounds.getHeight();
+                double length = Screen.getPrimary().getVisualBounds().getWidth();
+                double width = Screen.getPrimary().getVisualBounds().getHeight();
+
+                Rectangle background = new Rectangle(length, width);
+                background.setFill(javafx.scene.paint.Color.LIGHTBLUE);
+                background.setTranslateX(-400);
+                background.setTranslateY(-200);
+
+                Rectangle smallerBackground = new Rectangle(length - 800, width - 400);
+                smallerBackground.setFill(javafx.scene.paint.Color.WHITE);
+                smallerBackground.setTranslateX(0);
+                smallerBackground.setTranslateY(0);
+
 
                 Text user =  new Text("Username");
                 Text pass =  new Text("Password");
+
+                Text signUp = new Text("Sign Up Menu"); 
+                signUp.setStyle("-fx-font-size: 32px; -fx-font-weight: bold;");
+                signUp.setTranslateY(0);          
 
                 TextField usernameField = new TextField();
                 usernameField.setPrefHeight(40);
@@ -42,18 +63,62 @@ public class SignUp {
 
                 Button signUpButton = new Button("Sign Up");
                         signUpButton.setPrefHeight(75);
-                        signUpButton.setPrefWidth(195);
+                        signUpButton.setPrefWidth(500);
 
                 Group group = new Group();
-                group.getChildren().add(root);
+                group.getChildren().addAll(background,smallerBackground, root);
 
                 group.setTranslateX(400);
                 group.setTranslateY(200);
 
+                signUpButton.addEventHandler(javafx.scene.input.MouseEvent.MOUSE_CLICKED, e ->  {
+                    System.out.println("Sign Up Button Clicked");
+                    
+                    File userFile = new File(System.getProperty("user.dir"), "src/main/resources/user_accounts.txt");
+
+                    try (BufferedReader br = new BufferedReader(new FileReader(userFile))) {
+                                String line;
+                                boolean signinSuccess = true;
+                                while ((line = br.readLine()) != null) {
+                                        String[] credentials = line.split(",");
+                                        // Make sure that checks everythin within user_accounts.txt
+                                        for (int i = 0; i < credentials.length; i+=2) {
+                                                String storedUsername = credentials[i].trim();
+                                                if (storedUsername.equals(usernameField.getText())) {
+                                                        // Username already exists
+                                                        signinSuccess = false;
+                                                        break;
+                                                }
+                                        }
+                                }
+
+                                if (signinSuccess == true) {
+                                        FileWriter writer = new FileWriter(userFile, true);
+                                        writer.write("\n" + usernameField.getText() + "," + passwordField.getText() + ",");
+                                        writer.close();
+
+                                        File highScoreFile = new File(System.getProperty("user.dir"), "src/main/resources/high_scores.txt");
+                                        FileWriter other = new FileWriter(highScoreFile, true);
+                                        other.write("\n" + usernameField.getText() + ",1000,1000,1000,1000,1000,1000,1000,1000,1000,1000");
+
+                                        other.close();
+                                        System.out.println("Sign Up Successful!");
+                                        MainMenu mainMenu = new MainMenu(primaryStage);
+                                        mainMenu.start();
+                                } else {
+                                        //temporary failure message
+                                        System.out.println("Invalid Username or Password.");
+                                }
+                        } catch (Exception ex) {
+                                ex.printStackTrace();
+                        }
+
+                }); 
+
                 // Set up and display the stage
                 Scene scene = new Scene(group, length, width);
 
-                root.addColumn(0, user, usernameField, pass, passwordField, signUpButton);
+                root.addColumn(0, signUp, user, usernameField, pass, passwordField, signUpButton);
 
 
         primaryStage.setScene(scene);

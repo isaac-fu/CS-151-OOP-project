@@ -5,6 +5,9 @@ import javafx.scene.Group;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.text.Text;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import snake.SnakeGame;
 
@@ -18,11 +21,16 @@ public class MainMenu {
 
     public void start() {
         // Main menu logic here
-        Rectangle2D screenBounds = javafx.stage.Screen.getPrimary().getVisualBounds();
-                double length = screenBounds.getWidth();
-                double width = screenBounds.getHeight();
+        double length = Screen.getPrimary().getVisualBounds().getWidth();
+        double width = Screen.getPrimary().getVisualBounds().getHeight();
+
+        Rectangle background = new Rectangle(length, width);
+        background.setFill(javafx.scene.paint.Color.LIGHTBLUE);
             
-        System.out.println("Main Menu page");
+        Text title = new Text("Main Menu");
+        title.setStyle("-fx-font-size: 48px; -fx-font-weight: bold;");
+        title.setTranslateX(length / 2 - 100);
+
         Group group = new Group();
         Scene scene = new Scene(group, length, width);
 
@@ -36,13 +44,13 @@ public class MainMenu {
 
 
 
-        group.getChildren().addAll(snakeGameButton, blackJackGameButton);
+        group.getChildren().addAll(background, title, snakeGameButton, blackJackGameButton);
 
         snakeGameButton.addEventHandler(MouseEvent.MOUSE_CLICKED, e ->  {
             System.out.println("Snake Game Button Clicked");
             // Call Snake class hzere
-            SnakeGame snake = new SnakeGame(primaryStage);
-            snake.start();
+            SnakeGame snake = new SnakeGame();
+            snake.start(primaryStage);
 
         });
 

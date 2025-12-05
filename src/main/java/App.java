@@ -7,6 +7,7 @@ import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import menu.MainMenu;
 import menu.SignUp;
@@ -41,9 +42,19 @@ public class App extends Application {
                 root.setPadding(new Insets(100));
 
                 // Get screen dimensions for any device
-                Rectangle2D screenBounds = javafx.stage.Screen.getPrimary().getVisualBounds();
-                double length = screenBounds.getWidth();
-                double width = screenBounds.getHeight();
+                double length = Screen.getPrimary().getVisualBounds().getWidth();
+                double width = Screen.getPrimary().getVisualBounds().getHeight();
+
+                Rectangle background = new Rectangle(length, width);
+                background.setFill(javafx.scene.paint.Color.LIGHTBLUE);
+                background.setTranslateX(-400);
+                background.setTranslateY(-300);
+
+                Rectangle smallerBackground = new Rectangle(length - 800, width - 250);
+                smallerBackground.setFill(javafx.scene.paint.Color.WHITE);
+                smallerBackground.setTranslateX(0);
+                smallerBackground.setTranslateY(-175);
+
 
                 Text user =  new Text("Username");
                 Text pass =  new Text("Password");
@@ -79,7 +90,6 @@ public class App extends Application {
                 avatarBody.setFill(javafx.scene.paint.Color.GRAY);
                 avatarBody.setTranslateY(125);
 
-
                 avatar.getChildren().addAll(avatarCircle, avatarHead, avatarBody);
 
                 Circle clip = new Circle();
@@ -87,23 +97,33 @@ public class App extends Application {
                 avatar.setClip(clip);
 
                 
-                avatar.setTranslateX(350);
-                avatar.setTranslateY(-50);
+                avatar.setTranslateX(375);
+                avatar.setTranslateY(0);
                 avatar.getChildren().add(root);
 
-
+                Button toolbar = new Button("Toolbar");
+                        toolbar.setPrefHeight(40);
+                        toolbar.setPrefWidth(100);
+                        toolbar.setTranslateX(-200);
+                        toolbar.setTranslateY(-200);
+                
 
                 Group group = new Group();
-                group.getChildren().addAll(root, avatar);
+                group.getChildren().addAll(background, smallerBackground, root, avatar, toolbar);
 
                 group.setTranslateX(400);
                 group.setTranslateY(300);
+
+                toolbar.setTranslateX(-400);
+                toolbar.setTranslateY(-300);
 
                 // Set up and display the stage
                 Scene scene = new Scene(group, length, width);
 
                 root.addColumn(0, user, usernameField, pass, passwordField, logInButton);
                 root.addRow(4,signUpButton);
+                root.setTranslateX(20);
+                root.setTranslateY(50);
                 signUpButton.setTranslateX(-200);
 
                 logInButton.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
