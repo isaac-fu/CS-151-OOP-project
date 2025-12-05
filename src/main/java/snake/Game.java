@@ -10,6 +10,7 @@ public class Game {
     private final int rows;
 
     private Snake snake;
+    //private Direction Direction;
     private Directions direction;
     private Point2D food;
     private final Random random = new Random();
@@ -118,6 +119,7 @@ public class Game {
         return food;
     }
 
+    //public boolean 
     public int getScore() {
         return score;
     }
