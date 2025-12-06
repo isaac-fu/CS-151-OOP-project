@@ -45,8 +45,8 @@ public class Snake {
 
     // check if snake ever collides with itself
     public boolean selfCollision(Point2D newHead) {
-        for (Point2D part : snakeParts) {
-            if (part.equals(newHead)) {
+        for (int i = 0; i < snakeParts.size() - 1; i++) {
+            if (snakeParts.get(i).equals(newHead)) {
                 return true;
             }
         }

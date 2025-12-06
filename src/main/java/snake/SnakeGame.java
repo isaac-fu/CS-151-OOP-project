@@ -23,6 +23,9 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.layout.StackPane;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
+import java.net.URL;
 
 
 
@@ -39,12 +42,14 @@ public class SnakeGame extends Application {
     private Game game;
     private GraphicsContext graphics;
     private Label gameStatus;
+    private MediaPlayer backgroundMusic;
 
 
     @Override
     public void start(Stage primaryStage) {
 
         game = new Game(g_cols, g_rows);
+        startMusic();
         Canvas canvas = new Canvas(width, height);
         graphics = canvas.getGraphicsContext2D();
 
@@ -205,6 +210,16 @@ public class SnakeGame extends Application {
             graphics.fillText("Final Score: " + game.getScore(), (width / 2) - 60, (height / 2) + 25);
             graphics.fillText("ENTER to restart", (width / 2) - 80, (height / 2) + 50);
         }
+
+    }
+
+    private void startMusic() {
+        URL resource = getClass().getResource("/audio/randombackgroundmusic.mp3");
+        Media media = new Media(resource.toExternalForm());
+        backgroundMusic = new MediaPlayer(media);
+        backgroundMusic.setCycleCount(MediaPlayer.INDEFINITE);
+        backgroundMusic.setVolume(0.1);
+        backgroundMusic.play();
     }
 
     public static void main(String[] args) {
