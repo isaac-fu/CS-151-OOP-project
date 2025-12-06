@@ -101,8 +101,8 @@ public class Game {
         }
 
         if (newHead.equals(food)) {
-            snake.moveSnake(newHead, true);
-            score += 1000;
+            snake.growSnake(newHead);
+            score += 10;
             speed += 0.33;
             foodSpawn();
 
