@@ -38,15 +38,17 @@ public class Snake {
     
     public void moveSnake(Point2D newHead, boolean expand) {
         snakeParts.add(0, newHead);
-        if (!expand) {
-            snakeParts.remove(snakeParts.size() - 1);
-        }
+        snakeParts.remove(snakeParts.size() - 1);
+    }
+
+    public void growSnake(Point2D newHead) {
+        snakeParts.add(0, newHead);
     }
 
     // check if snake ever collides with itself
     public boolean selfCollision(Point2D newHead) {
-        for (Point2D part : snakeParts) {
-            if (part.equals(newHead)) {
+        for (int i = 0; i < snakeParts.size() - 1; i++) {
+            if (snakeParts.get(i).equals(newHead)) {
                 return true;
             }
         }
