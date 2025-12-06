@@ -28,7 +28,7 @@ public abstract class Player {
         bet = val;
     }
 
-    // includes losing and winning bet cases
+    // includes losing and winning bet case
     // win: double bet and add it to money
     // lose: subtract bet from money
     public void claimBet() {
