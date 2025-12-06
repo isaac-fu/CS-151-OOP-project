@@ -20,7 +20,11 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
+import main.App;
 import menu.MainMenu;
+import snake.SnakeGame;
+import menu.GameType;
+import menu.HighScoreManager;
 
 // missing: count score and high score
 public class BlackJack {
@@ -40,12 +44,16 @@ public class BlackJack {
     private TextField betField;
     private Button betButton;
     private Text betText, scoreText;
+    private String username;
+    private GameType type;
 
     private boolean revealDealer = false;
-
-    public BlackJack(Stage primaryStage, MainMenu main) { // from MainMenu, add saveState string to menu
+  
+    public BlackJack(Stage primaryStage, MainMenu main, String username, GameType type) { // from MainMenu, add saveState string to menu
         this.primaryStage = primaryStage;
         menu = main;
+        this.username = username;
+        this.type = type;
     }
 
     public void start() {
@@ -117,7 +125,7 @@ public class BlackJack {
         Button loadGameButton = new Button("Load Game");
         loadGameButton.setPrefWidth(200);
         loadGameButton.setPrefHeight(40);
-
+    
         root.getChildren().add(loadGameButton);
 
         loadGameButton.layoutYProperty().bind(
@@ -170,6 +178,8 @@ public class BlackJack {
             root.getChildren().clear();
             loadGameFromSaveString(saveString, scene, root);
         });
+
+        createMainMenuButton(scene, root);
     }
 
     private void startGame(Scene scene, Group root) {
@@ -634,8 +644,11 @@ public class BlackJack {
                     updateAllStatuses(userView, bot2View, bot1View, dealerView);
                     if (user.getGameState() == 2)
                         score += 1000;
-                    BLACKJACKHIGHSCORE = Math.max(score, BLACKJACKHIGHSCORE);
+                    int currentMoney = user.getMoney();
+                    BLACKJACKHIGHSCORE = Math.max(currentMoney, BLACKJACKHIGHSCORE);
                     scoreText.setText("Score: " + score);
+
+                    HighScoreManager.updateHighScores(username, BLACKJACKHIGHSCORE, GameType.BLACKJACK);
 
                     System.out.println("Round over");
 
@@ -796,6 +809,9 @@ public class BlackJack {
 
         root.getChildren().addAll(title, subtitle, backButton);
 
+        createMainMenuButton(scene, root);
+
+        // --- TRUE HORIZONTAL CENTERING FOR TITLE ---
         title.layoutXProperty().bind(
             Bindings.createDoubleBinding(
                 () -> (scene.getWidth() - title.getBoundsInLocal().getWidth()) / 2,
@@ -828,5 +844,21 @@ public class BlackJack {
         backButton.setOnAction(e -> showTitleScreen(scene, root));
     }
 
+        private Button createMainMenuButton(Scene scene, Group root) {
+        Button mainMenuButton = new Button("Main Menu");
+        mainMenuButton.setPrefWidth(150);
+        mainMenuButton.setPrefHeight(40);
+        mainMenuButton.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+
+        mainMenuButton.setLayoutX(10);
+        mainMenuButton.setLayoutY(10);
+
+        mainMenuButton.setOnAction(e -> {
+            menu.start();
+        });
+
+        root.getChildren().add(mainMenuButton);
+        return mainMenuButton;
+    }
 
 }
