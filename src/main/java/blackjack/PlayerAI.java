@@ -5,8 +5,8 @@ public class PlayerAI extends Player {
     private boolean isDealer;
     private int hitLimit;
     private boolean hitMode;
-    private final static String[] victoryMessages = new String[]{"Hoorah!", "As expected.", "Looks like I came on top again.", "Victory!", "Good game."};
-    private final static String[] defeatMessages = new String[]{"I... lost?", "Good game.", "This can't be!", "I admit defeat.", "Impossible!"};
+    // private final static String[] victoryMessages = new String[]{"Hoorah!", "As expected.", "Looks like I came on top again.", "Victory!", "Good game."};
+    // private final static String[] defeatMessages = new String[]{"I... lost?", "Good game.", "This can't be!", "I admit defeat.", "Impossible!"};
     private final static String[] names = new String[]{"James", "Mark", "Luke", "John", "Matthew", "Paul", "Sarah", "Mary", "Hannah", "Ruth", "Anna", "Abigail"};
 
     public PlayerAI(int limit, boolean dealer, int turnID) {
@@ -38,15 +38,16 @@ public class PlayerAI extends Player {
 
     // victory/defeat messages: still thinking if i want to add these b/c my idea is creating a chat log that both the user and bots can chat in
     // maybe like queue of messages of length like 7
-    public String victoryMessage() { // chooses random victory msg
-        int random = (int)(victoryMessages.length * Math.random());
-        return victoryMessages[random];
-    }
+    // probably wont do because too much work
+    // public String victoryMessage() { // chooses random victory msg
+    //     int random = (int)(victoryMessages.length * Math.random());
+    //     return victoryMessages[random];
+    // }
 
-    public String defeatMessage() { // chooses random defeat msg
-        int random = (int)(defeatMessages.length * Math.random());
-        return defeatMessages[random];
-    }
+    // public String defeatMessage() { // chooses random defeat msg
+    //     int random = (int)(defeatMessages.length * Math.random());
+    //     return defeatMessages[random];
+    // }
 
     private boolean canHit() {
         int total = getHandTotal();
