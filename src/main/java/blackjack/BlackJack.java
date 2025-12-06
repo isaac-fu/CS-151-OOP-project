@@ -14,10 +14,8 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.stage.Screen;
@@ -81,7 +79,6 @@ public class BlackJack {
         root.getChildren().clear();
         scene.setFill(Color.WHITE);
 
-        // --- TITLE ("BlackJack") ---
         Text tBlack = new Text("Black");
         tBlack.setFill(Color.BLACK);
         tBlack.setStyle("-fx-font-size: 64px; -fx-font-weight: bold;");
@@ -99,7 +96,7 @@ public class BlackJack {
 
         root.getChildren().add(title);
 
-        // Center title horizontally
+        // center title horizontally
         title.layoutXProperty().bind(
             Bindings.createDoubleBinding(
                 () -> (scene.getWidth() - title.getBoundsInLocal().getWidth()) / 2,
@@ -107,12 +104,11 @@ public class BlackJack {
                 title.boundsInLocalProperty()
             )
         );
-        // Vertical placement
+        // vertical placement
         title.layoutYProperty().bind(
             scene.heightProperty().divide(2).subtract(180)
         );
 
-        // --- NEW GAME BUTTON ---
         Button newGameButton = new Button("New Game");
         newGameButton.setPrefWidth(200);
         newGameButton.setPrefHeight(40);
@@ -126,15 +122,12 @@ public class BlackJack {
             scene.heightProperty().divide(2).subtract(20)
         );
 
-        // --- LOAD GAME BUTTON (5px gap) ---
         Button loadGameButton = new Button("Load Game");
         loadGameButton.setPrefWidth(200);
         loadGameButton.setPrefHeight(40);
     
         root.getChildren().add(loadGameButton);
 
-        
-        // New Y = newGameButtonY + height + 5
         loadGameButton.layoutYProperty().bind(
             newGameButton.layoutYProperty().add(40 + 5)
         );
@@ -142,7 +135,6 @@ public class BlackJack {
             scene.widthProperty().divide(2).subtract(loadGameButton.prefWidthProperty().divide(2))
         );
 
-        // --- SAVE INPUT FIELD ---
         TextField saveInput = new TextField();
         saveInput.setPromptText("Paste save string here");
         saveInput.setVisible(false);
@@ -156,7 +148,6 @@ public class BlackJack {
             loadGameButton.layoutYProperty().add(50)
         );
 
-        // --- LOAD CONFIRM BUTTON ---
         Button loadConfirmButton = new Button("Start Loaded Game");
         loadConfirmButton.setVisible(false);
         loadConfirmButton.setManaged(false);
@@ -169,7 +160,6 @@ public class BlackJack {
             saveInput.layoutYProperty().add(40)
         );
 
-        // --- BUTTON LOGIC ---
         newGameButton.setOnAction(e -> {
             root.getChildren().clear();
             startGame(scene, root);
@@ -220,7 +210,7 @@ public class BlackJack {
         for (Player p : new Player[]{user, bot1, bot2, dealer}) {
             p.setGameState(0);
             p.bet(0);
-            // clear hand (this will also clear card nodes via PlayerView listener)
+            // clear hand
             p.getHand().clear();
         }
 
@@ -283,11 +273,11 @@ public class BlackJack {
 
         stand.layoutXProperty().bind(hit.layoutXProperty().add(80));
         stand.layoutYProperty().bind(hit.layoutYProperty());
-        // Save button → middle-left
+
         save.layoutXProperty().bind(scene.widthProperty().multiply(0.15));
         save.layoutYProperty().bind(scene.heightProperty().divide(2).subtract(save.heightProperty().divide(2)));
 
-        // Next button → middle-right
+
         next.layoutXProperty().bind(scene.widthProperty().multiply(0.85).subtract(next.widthProperty().divide(2)));
         next.layoutYProperty().bind(scene.heightProperty().divide(2).subtract(next.heightProperty().divide(2)));
 
@@ -418,7 +408,7 @@ public class BlackJack {
         int rank = Integer.parseInt(parts[0]);
         int suit = Integer.parseInt(parts[1]);
 
-        return new Card(rank, suit); // ✔ matches your constructor
+        return new Card(rank, suit);
     }
 
     private void showSaveDialog(String saveString) {
@@ -430,7 +420,7 @@ public class BlackJack {
 
         // show in a dialog with a text area
         TextArea area = new TextArea(saveString);
-        area.setEditable(true);      // let user select / edit if they want
+        area.setEditable(true);
         area.setWrapText(true);
         area.setPrefColumnCount(40);
         area.setPrefRowCount(6);
@@ -468,7 +458,6 @@ public class BlackJack {
 
             root.getChildren().clear();
 
-            // init buttons (same as startGame)
             save  = new Button("Save Game");
             next  = new Button("Next Turn");
             hit   = new Button("Hit");
@@ -480,19 +469,18 @@ public class BlackJack {
             next.setDisable(true);
 
             // decode players in fixed order
-            user   = decodePlayer(chunks[2]); // turnID 0
-            bot1   = decodePlayer(chunks[3]); // turnID 1
-            bot2   = decodePlayer(chunks[4]); // turnID 2
-            dealer = decodePlayer(chunks[5]); // turnID 3 (AI with isDealer=1)
+            user = decodePlayer(chunks[2]);
+            bot1 = decodePlayer(chunks[3]);
+            bot2 = decodePlayer(chunks[4]);
+            dealer = decodePlayer(chunks[5]);
 
-            // basic safety: if any decode failed, fall back to new game
             if (user == null || bot1 == null || bot2 == null || dealer == null) {
                 startGame(scene, root);
                 return;
             }
 
             deck = new Deck();
-            deck.shuffle(); // you could extend save format later to include deck too
+            deck.shuffle();
 
             revealDealer = false;
             setupGameUIAfterPlayers(scene, root);
@@ -510,7 +498,6 @@ public class BlackJack {
         scoreText.setFill(Color.BLACK);
         scoreText.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
 
-        // Position top left with a small margin
         scoreText.setX(20);
         scoreText.setY(40);
 
@@ -548,9 +535,6 @@ public class BlackJack {
         );
         root.getChildren().addAll(scoreText, save, next, hit, stand, betField, betButton, betText);
 
-        createMainMenuButton(scene, root);
-
-        // center betText
         betText.layoutXProperty().bind(
             Bindings.createDoubleBinding(
                 () -> (scene.getWidth() - betText.getBoundsInLocal().getWidth()) / 2,
@@ -576,8 +560,6 @@ public class BlackJack {
                 scene.heightProperty().divide(2).add(10)
         );
 
-        // --- Decide if we're in betting phase or mid-round ---
-
         boolean roundAlreadyStarted =
                 !user.getHand().isEmpty() ||
                 !bot1.getHand().isEmpty() ||
@@ -588,8 +570,6 @@ public class BlackJack {
                 bot2.getBet()  > 0;
 
         if (roundAlreadyStarted) {
-            // ✅ LOADED MID-ROUND (or saved in middle of a round):
-            // hide betting UI, show info, enable next
 
             betField.setVisible(false);
             betField.setManaged(false);
@@ -605,17 +585,14 @@ public class BlackJack {
 
             updateAllStatuses(userView, bot2View, bot1View, dealerView);
 
-            next.setDisable(false);   // you can continue the round
+            next.setDisable(false);
         } else {
-            // ✅ BETWEEN ROUNDS (new game or saved outside a round):
-            // show betting UI, wait for player to bet, then deal cards
 
             userView.hideInfo();
             bot1View.hideInfo();
             bot2View.hideInfo();
             dealerView.hideInfo();
 
-            // betting handler: same as before
             betButton.setOnAction(e -> {
                 String text = betField.getText();
                 int bet;
@@ -763,7 +740,7 @@ public class BlackJack {
         .append(dealerFlag);
 
         for (Card c : p.getHand()) {
-            sb.append(",").append(encodeCard(c));  // rank-suit
+            sb.append(",").append(encodeCard(c)); // rank-suit
         }
 
         return sb.toString();
@@ -846,7 +823,6 @@ public class BlackJack {
             scene.heightProperty().divide(2).subtract(100)
         );
 
-        // --- TRUE HORIZONTAL CENTERING FOR SUBTITLE ---
         subtitle.layoutXProperty().bind(
             Bindings.createDoubleBinding(
                 () -> (scene.getWidth() - subtitle.getBoundsInLocal().getWidth()) / 2,
@@ -858,7 +834,6 @@ public class BlackJack {
             scene.heightProperty().divide(2).subtract(40)
         );
 
-        // --- CENTER BUTTON ---
         backButton.layoutXProperty().bind(
             scene.widthProperty().divide(2).subtract(backButton.widthProperty().divide(2))
         );

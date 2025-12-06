@@ -37,4 +37,8 @@ public class Deck {
     public boolean addBack(Card card) {
         return cards.add(card);
     }
+
+    public int size() {
+        return cards.size();
+    }
 }
