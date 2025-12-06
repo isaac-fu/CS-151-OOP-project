@@ -13,13 +13,14 @@ public class Game {
     private Directions direction;
     private Point2D food;
     private final Random random = new Random();
+    private Directions wait;
 
     private boolean gameEnd = false;
     private boolean gamePause = false;
 
     private double speed = initialSpeed;
-    private int score = 0;
-    private int finalScore = 0;
+    private int score = 1000;
+    private int finalScore = 1000;
 
     public Game(int cols, int rows) {
         this.cols = cols;
@@ -31,7 +32,7 @@ public class Game {
     private void newGame() {
         gamePause = false;
         gameEnd = false;
-        score = 0;
+        score = 1000;
         speed = initialSpeed;
         
         // create rectangle start area and randomize spawn
@@ -45,6 +46,7 @@ public class Game {
         // randomize direction of spawn
         Directions[] directions = Directions.values();
         direction = directions[random.nextInt(directions.length)];
+        wait = null;
 
         snake.resetSnake(new Point2D(startX, startY), direction);
         foodSpawn();
@@ -57,6 +59,11 @@ public class Game {
     public void updateGame() {
         if (gamePause || gameEnd) {
             return;
+        }
+
+        if (wait != null) {
+            direction = wait;
+            wait = null;
         }
 
         Point2D head = snake.getHead();
@@ -91,7 +98,7 @@ public class Game {
         }
 
         if (newHead.equals(food)) {
-            snake.moveSnake(newHead, true);
+            snake.growSnake(newHead);
             score += 10;
             speed += 0.33;
             foodSpawn();
@@ -143,6 +150,10 @@ public class Game {
             return;
         }
 
+        if(wait != null) {
+            return;
+        }
+
         if (direction == Directions.up && dir == Directions.down) {
             return;
         } else if (direction == Directions.down && dir == Directions.up) {
@@ -153,7 +164,7 @@ public class Game {
             return ;
         }
 
-        direction = dir;
+        wait = dir;
     }
 
     private void foodSpawn() {

@@ -38,9 +38,11 @@ public class Snake {
     
     public void moveSnake(Point2D newHead, boolean expand) {
         snakeParts.add(0, newHead);
-        if (!expand) {
-            snakeParts.remove(snakeParts.size() - 1);
-        }
+        snakeParts.remove(snakeParts.size() - 1);
+    }
+
+    public void growSnake(Point2D newHead) {
+        snakeParts.add(0, newHead);
     }
 
     // check if snake ever collides with itself
