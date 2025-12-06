@@ -811,7 +811,6 @@ public class BlackJack {
 
         createMainMenuButton(scene, root);
 
-        // --- TRUE HORIZONTAL CENTERING FOR TITLE ---
         title.layoutXProperty().bind(
             Bindings.createDoubleBinding(
                 () -> (scene.getWidth() - title.getBoundsInLocal().getWidth()) / 2,
@@ -845,20 +844,20 @@ public class BlackJack {
     }
 
         private Button createMainMenuButton(Scene scene, Group root) {
-        Button mainMenuButton = new Button("Main Menu");
-        mainMenuButton.setPrefWidth(150);
-        mainMenuButton.setPrefHeight(40);
-        mainMenuButton.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+            Button mainMenuButton = new Button("Main Menu");
+            mainMenuButton.setPrefWidth(150);
+            mainMenuButton.setPrefHeight(40);
+            mainMenuButton.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
 
-        mainMenuButton.setLayoutX(10);
-        mainMenuButton.setLayoutY(10);
+            mainMenuButton.setLayoutX(10);
+            mainMenuButton.setLayoutY(10);
 
-        mainMenuButton.setOnAction(e -> {
-            menu.start();
-        });
+            mainMenuButton.setOnAction(e -> {
+                menu.start();
+            });
 
-        root.getChildren().add(mainMenuButton);
-        return mainMenuButton;
-    }
+            root.getChildren().add(mainMenuButton);
+            return mainMenuButton;
+        }
 
 }
