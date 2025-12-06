@@ -143,12 +143,13 @@ Isaac: Blackjack UI, AI logic, saving data and loading data, Game Over board
 
 Brandon: Snake Game mechanics and Rendering, pausing mechanic, high score update mechanic, music and controls
 
+## Video Presentation
+The following link is the video about the project with details and a demo:
+https://drive.google.com/file/d/1zlA8Pyzx81z-XxefRWF7qPqzsTHQrJ5l/view?usp=sharing
+
 ## Future Improvements
 
 * Replace text files with JSON or a database for more security
 * Add more games (Tetris, Minesweeper, etc)
 * Improve UI design with animations
 * Add difficulty settings
-
-## Link
-The following link is the video about the project with details and a demo:

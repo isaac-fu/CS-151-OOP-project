@@ -10,13 +10,21 @@ repositories {
 dependencies {
     implementation("org.openjfx:javafx-controls:23")
     implementation("org.openjfx:javafx-fxml:23")
+    implementation("org.openjfx:javafx-media:23")
     runtimeOnly("org.openjfx:javafx-controls:23:win")
     runtimeOnly("org.openjfx:javafx-fxml:23:win")
+    runtimeOnly("org.openjfx:javafx-media:23:win")
     runtimeOnly("org.openjfx:javafx-controls:23:mac")
     runtimeOnly("org.openjfx:javafx-fxml:23:mac")
+    runtimeOnly("org.openjfx:javafx-media:23:mac")
     runtimeOnly("org.openjfx:javafx-controls:23:linux")
     runtimeOnly("org.openjfx:javafx-fxml:23:linux")
+    runtimeOnly("org.openjfx:javafx-media:23:linux")
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+
+    testImplementation(platform("org.junit:junit-bom:5.10.2"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.test {
