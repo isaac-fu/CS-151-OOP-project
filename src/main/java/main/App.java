@@ -1,3 +1,4 @@
+package main;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -7,6 +8,7 @@ import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import menu.MainMenu;
 import menu.SignUp;
@@ -18,6 +20,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.text.Text;
 import javafx.scene.control.Control;
 import javafx.scene.control.PasswordField;
+import javafx.scene.shape.*;
 
 
 /*General Design Structure. 
@@ -30,6 +33,14 @@ import javafx.scene.control.PasswordField;
  * When playing the game, their score will be recorded and if it is a high score, it will be added to the high score list.
 */
 public class App extends Application {
+        
+        private Stage primaryStage;
+        public App(Stage primaryStage) {
+                this.primaryStage = primaryStage;
+        }
+        public App(){
+                
+        }
         @Override
         public void start(Stage primaryStage){
                 //Label label = new Label("Hello, JavaFX!");
@@ -40,9 +51,19 @@ public class App extends Application {
                 root.setPadding(new Insets(100));
 
                 // Get screen dimensions for any device
-                Rectangle2D screenBounds = javafx.stage.Screen.getPrimary().getVisualBounds();
-                double length = screenBounds.getWidth();
-                double width = screenBounds.getHeight();
+                double length = Screen.getPrimary().getVisualBounds().getWidth();
+                double width = Screen.getPrimary().getVisualBounds().getHeight();
+
+                Rectangle background = new Rectangle(length, width);
+                background.setFill(javafx.scene.paint.Color.LIGHTBLUE);
+                background.setTranslateX(-400);
+                background.setTranslateY(-300);
+
+                Rectangle smallerBackground = new Rectangle(length - 800, width - 250);
+                smallerBackground.setFill(javafx.scene.paint.Color.WHITE);
+                smallerBackground.setTranslateX(0);
+                smallerBackground.setTranslateY(-175);
+
 
                 Text user =  new Text("Username");
                 Text pass =  new Text("Password");
@@ -62,18 +83,53 @@ public class App extends Application {
                         logInButton.setPrefHeight(75);
                         logInButton.setPrefWidth(300);
 
+                Group avatar = new Group();
+
+                Circle avatarCircle = new Circle();
+                avatarCircle.setRadius(125);
+                avatarCircle.setFill(javafx.scene.paint.Color.LIGHTGRAY);
+
+                Circle avatarHead = new Circle();
+                avatarHead.setRadius(50);
+                avatarHead.setFill(javafx.scene.paint.Color.GRAY);
+                avatarHead.setTranslateY(-50);
+
+                Circle avatarBody = new Circle();
+                avatarBody.setRadius(100);
+                avatarBody.setFill(javafx.scene.paint.Color.GRAY);
+                avatarBody.setTranslateY(125);
+
+                avatar.getChildren().addAll(avatarCircle, avatarHead, avatarBody);
+
+                Circle clip = new Circle();
+                clip.setRadius(125);
+                avatar.setClip(clip);
+
+                
+                avatar.setTranslateX(375);
+                avatar.setTranslateY(0);
+                avatar.getChildren().add(root);
+
+                
+
                 Group group = new Group();
-                group.getChildren().add(root);
+                group.getChildren().addAll(background, smallerBackground, root, avatar);
 
                 group.setTranslateX(400);
-                group.setTranslateY(200);
+                group.setTranslateY(300);
 
                 // Set up and display the stage
                 Scene scene = new Scene(group, length, width);
 
                 root.addColumn(0, user, usernameField, pass, passwordField, logInButton);
                 root.addRow(4,signUpButton);
+                root.setTranslateX(20);
+                root.setTranslateY(50);
                 signUpButton.setTranslateX(-200);
+
+                Text loginFail = new Text();
+                loginFail.setFill(javafx.scene.paint.Color.RED);
+                root.addRow(6, loginFail);
 
                 logInButton.addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
                         System.out.println("Log In Button Clicked");
@@ -84,23 +140,22 @@ public class App extends Application {
                                 while ((line = br.readLine()) != null) {
                                         String[] credentials = line.split(",");
                                         // Make sure that checks everythin within user_accounts.txt
-                                        if (credentials.length == 2) {
-                                                String storedUsername = credentials[0].trim();
-                                                String storedPassword = credentials[1].trim();
-                                                if (storedUsername.equals(usernameField.getText()) && storedPassword.equals(passwordField.getText())) {
+                                                if (credentials[0].equals(usernameField.getText()) && credentials[1].equals(passwordField.getText())) {
                                                         loginSuccess = true;
                                                         break;
                                                 }
-                                        }
+                
+                                        
                                 }
                                 if (loginSuccess) {
                                         //temporary success message
+                                        String username = usernameField.getText();
                                         System.out.println("Login Successful!");
-                                        MainMenu mainMenu = new MainMenu(primaryStage);
+                                        MainMenu mainMenu = new MainMenu(primaryStage, username);
                                         mainMenu.start();
                                 } else {
                                         //temporary failure message
-                                        System.out.println("Invalid Username or Password.");
+                                        loginFail.setText("Invalid Username or Password.");
                                 }
                         } catch (Exception ex) {
                                 ex.printStackTrace();

@@ -1,5 +1,8 @@
 package snake;
 
+import menu.GameType;
+import menu.HighScoreManager;
+import menu.MainMenu;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
 import javafx.scene.Scene;
@@ -17,6 +20,7 @@ import javafx.stage.Stage;
 import javafx.scene.Scene;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.BorderPane;
@@ -29,7 +33,7 @@ import java.net.URL;
 
 
 
-public class SnakeGame extends Application {
+public class SnakeGame {
 
     private Stage primaryStage;
     private static final int tile_size = 25;
@@ -43,11 +47,13 @@ public class SnakeGame extends Application {
     private GraphicsContext graphics;
     private Label gameStatus;
     private MediaPlayer backgroundMusic;
+    private String username;
+    private GameType gameType;
 
-
-    @Override
-    public void start(Stage primaryStage) {
-
+    public void start(Stage primaryStage, String username, GameType gameType) {
+        this.primaryStage = primaryStage;
+        this.username = username;
+        this.gameType = gameType;
         game = new Game(g_cols, g_rows);
         startMusic();
         Canvas canvas = new Canvas(width, height);
@@ -60,7 +66,17 @@ public class SnakeGame extends Application {
         highScore.setTextFill(Color.WHITE);
         gameStatus.setTextFill(Color.WHITE);
 
-        HBox gamelog = new HBox(30, score, highScore, gameStatus);
+        Button mainMenuButton = new Button("Main Menu");
+        mainMenuButton.setStyle("-fx-font-size: 12px; -fx-font-weight: bold;");
+        mainMenuButton.setFocusTraversable(false); 
+
+        mainMenuButton.setOnAction(e -> {
+            MainMenu menu = new MainMenu(primaryStage, username);
+            menu.start();
+        });
+
+
+        HBox gamelog = new HBox(30, score, highScore, gameStatus, mainMenuButton);
         gamelog.setPadding(new Insets(15));
         gamelog.setStyle("-fx-background-color:rgb(7, 86, 14);");
         
@@ -209,6 +225,8 @@ public class SnakeGame extends Application {
             graphics.setFont(new Font("", 25));
             graphics.fillText("Final Score: " + game.getScore(), (width / 2) - 60, (height / 2) + 25);
             graphics.fillText("ENTER to restart", (width / 2) - 80, (height / 2) + 50);
+            int finalScore = game.getFinalScore();
+            HighScoreManager.updateHighScores(username, finalScore, GameType.SNAKE);
         }
 
     }
@@ -222,8 +240,14 @@ public class SnakeGame extends Application {
         backgroundMusic.play();
     }
 
-    public static void main(String[] args) {
-        launch(args);
-    }
+    // public static void main(String[] args) {
+    //     launch(args);
+    // }
+
+    // @Override
+    // public void start(Stage primaryStage) throws Exception {
+    //     // TODO Auto-generated method stub
+    //     throw new UnsupportedOperationException("Unimplemented method 'start'");
+    // }
 }
 

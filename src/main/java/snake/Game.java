@@ -1,6 +1,8 @@
 package snake;
 
 import javafx.geometry.Point2D;
+import menu.HighScoreManager;
+
 import java.util.Random;
 
 public class Game {
@@ -10,6 +12,7 @@ public class Game {
     private final int rows;
 
     private Snake snake;
+    //private Direction Direction;
     private Directions direction;
     private Point2D food;
     private final Random random = new Random();
@@ -98,8 +101,8 @@ public class Game {
         }
 
         if (newHead.equals(food)) {
-            snake.growSnake(newHead);
-            score += 10;
+            snake.moveSnake(newHead, true);
+            score += 1000;
             speed += 0.33;
             foodSpawn();
 
@@ -125,6 +128,7 @@ public class Game {
         return food;
     }
 
+    //public boolean 
     public int getScore() {
         return score;
     }
