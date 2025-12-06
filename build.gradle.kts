@@ -25,7 +25,7 @@ java {
 }
 
 application {
-    mainClass.set("App") 
+    mainClass.set("main.App") 
 }
 
 javafx {

@@ -1,3 +1,4 @@
+package main;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -32,6 +33,14 @@ import javafx.scene.shape.*;
  * When playing the game, their score will be recorded and if it is a high score, it will be added to the high score list.
 */
 public class App extends Application {
+        
+        private Stage primaryStage;
+        public App(Stage primaryStage) {
+                this.primaryStage = primaryStage;
+        }
+        public App(){
+                
+        }
         @Override
         public void start(Stage primaryStage){
                 //Label label = new Label("Hello, JavaFX!");
