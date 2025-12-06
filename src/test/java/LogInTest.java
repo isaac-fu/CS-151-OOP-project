@@ -30,5 +30,15 @@ public class LogInTest {
         assertTrue(LogInValidator.isValidPassword("Some1"));
         assertTrue(LogInValidator.isValidPassword("Some2"));
     }
+
+    void goodLogIn(){
+        assertTrue(LogInValidator.isValidUsername("Some1"));
+        assertTrue(LogInValidator.isValidPassword("Some2"));
+    }
+
+    void badLogIn(){
+        assertFalse(LogInValidator.isValidUsername("ab"));
+        assertFalse(LogInValidator.isValidPassword("abc"));
+    }
 }
 
