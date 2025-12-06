@@ -667,7 +667,8 @@ public class BlackJack {
                     updateAllStatuses(userView, bot2View, bot1View, dealerView);
                     if (user.getGameState() == 2)
                         score += 1000;
-                    BLACKJACKHIGHSCORE = Math.max(score, BLACKJACKHIGHSCORE);
+                    int currentMoney = user.getMoney();
+                    BLACKJACKHIGHSCORE = Math.max(currentMoney, BLACKJACKHIGHSCORE);
                     scoreText.setText("Score: " + score);
 
                     HighScoreManager.updateHighScores(username, BLACKJACKHIGHSCORE, GameType.BLACKJACK);
