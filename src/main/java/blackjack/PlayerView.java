@@ -24,7 +24,6 @@ public class PlayerView {
     private final Text bustX = new Text("X");
     private final Text standText = new Text("STAND");
 
-    // Dealer hole-card flags (view-only)
     private final boolean isDealer;
     private boolean hideFirstCard;
     private boolean firstCardRevealed = false;
@@ -37,32 +36,27 @@ public class PlayerView {
         this.isDealer = (player instanceof PlayerAI) && ((PlayerAI) player).isDealer();
         this.hideFirstCard = isDealer;
 
-        // --- Name text ---
         nameText.setText(player.getName());
         nameText.setFill(Color.BLACK);
         nameText.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
         nameText.setTranslateY(-10);
 
-        // --- Money text ---
         moneyText.setText("Bet $" + player.getBet() + "/$" + player.getMoney());
         moneyText.setFill(Color.BLACK);
         moneyText.setStyle("-fx-font-size: 14px;");
         moneyText.setTranslateY(10);
 
-        // --- Bust X ---
         bustX.setFill(Color.RED);
         bustX.setStyle("-fx-font-size: 80px; -fx-font-weight: bold;");
         bustX.setVisible(false);
 
-        // --- STAND icon (non-dealer players) ---
         standText.setFill(Color.DARKGREEN);
         standText.setStyle("-fx-font-size: 12px; -fx-font-weight: bold;");
-        // squish horizontally to feel like an icon
+
         standText.setScaleX(0.6);
         standText.setScaleY(0.9);
         standText.setVisible(false);
         standText.setManaged(false);
-        // position to the right of the name/money area
         standText.setTranslateX(100);
         standText.setTranslateY(0);
 
@@ -70,7 +64,6 @@ public class PlayerView {
 
         handGroup.getChildren().addAll(nameText, moneyText, bustX, standText);
 
-        // Listen for future hand changes
         player.getHand().addListener((ListChangeListener<Card>) change -> {
             while (change.next()) {
                 if (change.wasAdded()) {
@@ -90,7 +83,6 @@ public class PlayerView {
             relayoutCards();
         });
 
-        // Handle any cards that were already in the hand (e.g. loaded game)
         for (Card c : player.getHand()) {
             addCardNodeFor(c);
         }
@@ -105,7 +97,6 @@ public class PlayerView {
         return player;
     }
 
-    // Called each "Next Turn" click to refresh name money + highlight + stand icon
     public void updateNameAndMoney() {
         nameText.setText(player.getName());
         moneyText.setText("Bet $" + player.getBet() + "/$" + player.getMoney());
@@ -120,7 +111,6 @@ public class PlayerView {
     }
 
     private void updateStandIcon() {
-        // gameState == 1 -> standing
         if (player.getGameState() == 1) {
             standText.setVisible(true);
             standText.setManaged(true);
@@ -138,7 +128,6 @@ public class PlayerView {
     private void addCardNodeFor(Card card) {
         Group cardNode;
 
-        // For dealer: first card starts hidden (hole card)
         if (hideFirstCard && !firstCardRevealed && cardNodes.isEmpty()) {
             cardNode = createHiddenCardNode(scene);
         } else {
@@ -155,7 +144,7 @@ public class PlayerView {
         int index = 0;
 
         for (javafx.scene.Node node : handGroup.getChildren()) {
-            if (node instanceof Group) { // card nodes only
+            if (node instanceof Group) {
                 node.setTranslateX(index * overlap);
                 node.setTranslateY(20);
                 index++;
@@ -194,7 +183,6 @@ public class PlayerView {
         standText.setManaged(false);
     }
 
-    // Normal face-up card
     private Group createCardNode(Card card, Scene scene) {
         double cardWidthPercent = 0.08;
         double cardAspectRatio = 3.5 / 2.5;
@@ -230,7 +218,6 @@ public class PlayerView {
         return new Group(rect, rankText, suitText);
     }
 
-    // Hidden "back-of-card" node for dealer's first card
     private Group createHiddenCardNode(Scene scene) {
         double cardWidthPercent = 0.08;
         double cardAspectRatio = 3.5 / 2.5;
@@ -272,9 +259,6 @@ public class PlayerView {
         return Color.BLACK;
     }
 
-    // ==== PUBLIC API for dealer hole-card ====
-
-    // Call this from your game logic when the round is over
     public void revealHoleCard() {
         if (!isDealer || firstCardRevealed) return;
         if (player.getHand().isEmpty()) return;
