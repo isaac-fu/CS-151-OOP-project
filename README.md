@@ -127,7 +127,7 @@ The game consists of betting, hitting, standing and strategy. Player bet their f
 
 A save/load system allows encoding the full game state as a string that can be pasted back into the game to continue.
 
-High scores are updated based on user performance.
+High scores are updated based if they beat their previous top five score.
 
 ## Extra Credit
 
