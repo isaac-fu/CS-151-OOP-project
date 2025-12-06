@@ -16,6 +16,11 @@ dependencies {
     runtimeOnly("org.openjfx:javafx-fxml:23:mac")
     runtimeOnly("org.openjfx:javafx-controls:23:linux")
     runtimeOnly("org.openjfx:javafx-fxml:23:linux")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 java {
