@@ -149,14 +149,14 @@ public class MainMenu {
             System.out.println("Snake Game Button Clicked");
             // Call Snake class hzere
             SnakeGame snake = new SnakeGame();
-            snake.start(primaryStage);
+            snake.start(primaryStage,username,GameType.SNAKE);
 
         });
 
         blackJackGameButton.addEventHandler(MouseEvent.MOUSE_CLICKED, e ->  {
             System.out.println("Black Jack Button Clicked");
             // Call Black Jack class here
-            BlackJack blackJack = new BlackJack(primaryStage, this);
+            BlackJack blackJack = new BlackJack(primaryStage, this, username, GameType.BLACKJACK);
             blackJack.start();
             
         });

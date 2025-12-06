@@ -1,6 +1,8 @@
 package snake;
 
 import javafx.geometry.Point2D;
+import menu.HighScoreManager;
+
 import java.util.Random;
 
 public class Game {
@@ -93,7 +95,7 @@ public class Game {
 
         if (newHead.equals(food)) {
             snake.moveSnake(newHead, true);
-            score += 10;
+            score += 1000;
             speed += 0.33;
             foodSpawn();
 
