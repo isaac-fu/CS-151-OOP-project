@@ -139,7 +139,7 @@ The group did the following for Extra Credit:
 ## Contributions
 Samuel: Login system (user accounts and validation), High score system and formats, Main Menu UI and toolbars(Log Out and go to Main Menu), JavaFx Initial Set Up 
 
-Isaac: Blackjack UI, AI logic, saving data and loading data, Game Over board
+Isaac: Blackjack UI, AI logic, saving data and loading data, Game Over board, implementing Gradle: JavaFX and JUnit
 
 Brandon: Snake Game mechanics and Rendering, pausing mechanic, high score update mechanic, music and controls
 
