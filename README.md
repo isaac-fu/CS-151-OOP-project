@@ -136,8 +136,15 @@ The group did the following for Extra Credit:
 * Add different music to both games. You will need to store the mp3 file instead of relying on internet connection. 
 * JUnit tests. Have a mix of both simple tests (for individual chunks of logic) as well as more thorough ones (that test how multiple components interact together). 
 
-## Video Presentation
+## Contributions
+Samuel: Login system (user accounts and validation), High score system and formats, Main Menu UI and toolbars(Log Out and go to Main Menu), JavaFx Initial Set Up 
 
+Isaac: Blackjack UI, AI logic, saving data and loading data, Game Over board
+
+Brandon: Snake Game mechanics and Rendering, pausing mechanic, high score update mechanic, music and controls
+
+## Video Presentation
+The following link is the video about the project with details and a demo:
 https://drive.google.com/file/d/1zlA8Pyzx81z-XxefRWF7qPqzsTHQrJ5l/view?usp=sharing
 
 ## Future Improvements
