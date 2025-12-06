@@ -137,7 +137,7 @@ The group did the following for Extra Credit:
 * JUnit tests. Have a mix of both simple tests (for individual chunks of logic) as well as more thorough ones (that test how multiple components interact together). 
 
 ## Contributions
-Samuel: Login system (user accounts and validation), High score system and formats, Main Menu UI and toolbars(Log Out and go to Main Menu), JavaFx Initial Set Up 
+Samuel: Login system (user accounts and validation), High score system and formats, Main Menu UI and toolbars(Log Out and go to Main Menu), JavaFx Initial Set Up, LogInTest and LogInValidator Tests 
 
 Isaac: Blackjack UI, AI logic, saving data and loading data, Game Over board, implementing Gradle: JavaFX and JUnit
 
