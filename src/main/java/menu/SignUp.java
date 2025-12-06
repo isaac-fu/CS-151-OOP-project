@@ -1,5 +1,5 @@
 package menu;
-//import java.App;
+import main.App;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -67,10 +67,10 @@ public class SignUp {
                         signUpButton.setPrefWidth(500);
 
                 Button startMenuButton = new Button("Start Menu");
-                        startMenuButton.setPrefHeight(50);
-                        startMenuButton.setPrefWidth(100);
-                        startMenuButton.setTranslateX(length/2 -100);
-                        startMenuButton.setTranslateY(300);
+                        startMenuButton.setPrefHeight(75);
+                        startMenuButton.setPrefWidth(200);
+                        startMenuButton.setTranslateX(-400);
+                        startMenuButton.setTranslateY(width-300);
 
 
                 Group group = new Group();
@@ -86,8 +86,8 @@ public class SignUp {
                 root.addRow(7, errorMessage);
 
                 startMenuButton.addEventHandler(javafx.scene.input.MouseEvent.MOUSE_CLICKED, e ->{
-                        //App app = new App(primaryStage);
-                        //app.start();
+                        App app = new App(primaryStage);
+                        app.start(primaryStage);
                 });
 
                 signUpButton.addEventHandler(javafx.scene.input.MouseEvent.MOUSE_CLICKED, e ->  {
