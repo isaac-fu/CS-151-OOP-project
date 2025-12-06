@@ -22,6 +22,7 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
+import main.App;
 import menu.MainMenu;
 import snake.SnakeGame;
 import menu.GameType;
@@ -129,9 +130,10 @@ public class BlackJack {
         Button loadGameButton = new Button("Load Game");
         loadGameButton.setPrefWidth(200);
         loadGameButton.setPrefHeight(40);
-
+    
         root.getChildren().add(loadGameButton);
 
+        
         // New Y = newGameButtonY + height + 5
         loadGameButton.layoutYProperty().bind(
             newGameButton.layoutYProperty().add(40 + 5)
@@ -186,6 +188,8 @@ public class BlackJack {
             root.getChildren().clear();
             loadGameFromSaveString(saveString, scene, root);
         });
+
+        createMainMenuButton(scene, root);
     }
 
     private void startGame(Scene scene, Group root) {
@@ -341,8 +345,6 @@ public class BlackJack {
     }
 
     private boolean gameIsOver(Player p1, Player p2, Player p3, Player dealer) {
-        int finalScore = user.getMoney();
-        HighScoreManager.updateHighScores(username, finalScore, GameType.BLACKJACK);
         return p1.getGameState() != 0 && p2.getGameState() != 0 && p3.getGameState() != 0 && dealer.getGameState() != 0 ? true : false;
     }
 
@@ -546,6 +548,8 @@ public class BlackJack {
         );
         root.getChildren().addAll(scoreText, save, next, hit, stand, betField, betButton, betText);
 
+        createMainMenuButton(scene, root);
+
         // center betText
         betText.layoutXProperty().bind(
             Bindings.createDoubleBinding(
@@ -665,6 +669,8 @@ public class BlackJack {
                         score += 1000;
                     BLACKJACKHIGHSCORE = Math.max(score, BLACKJACKHIGHSCORE);
                     scoreText.setText("Score: " + score);
+
+                    HighScoreManager.updateHighScores(username, BLACKJACKHIGHSCORE, GameType.BLACKJACK);
 
                     System.out.println("Round over");
 
@@ -825,6 +831,8 @@ public class BlackJack {
 
         root.getChildren().addAll(title, subtitle, backButton);
 
+        createMainMenuButton(scene, root);
+
         // --- TRUE HORIZONTAL CENTERING FOR TITLE ---
         title.layoutXProperty().bind(
             Bindings.createDoubleBinding(
@@ -858,6 +866,23 @@ public class BlackJack {
         );
 
         backButton.setOnAction(e -> showTitleScreen(scene, root));
+    }
+
+        private Button createMainMenuButton(Scene scene, Group root) {
+        Button mainMenuButton = new Button("Main Menu");
+        mainMenuButton.setPrefWidth(150);
+        mainMenuButton.setPrefHeight(40);
+        mainMenuButton.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+
+        mainMenuButton.setLayoutX(10);
+        mainMenuButton.setLayoutY(10);
+
+        mainMenuButton.setOnAction(e -> {
+            menu.start();
+        });
+
+        root.getChildren().add(mainMenuButton);
+        return mainMenuButton;
     }
 
 }

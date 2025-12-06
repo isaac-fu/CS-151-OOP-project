@@ -2,7 +2,7 @@ package snake;
 
 import menu.GameType;
 import menu.HighScoreManager;
-
+import menu.MainMenu;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
 import javafx.scene.Scene;
@@ -20,6 +20,7 @@ import javafx.stage.Stage;
 import javafx.scene.Scene;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.BorderPane;
@@ -46,6 +47,7 @@ public class SnakeGame {
     private GameType gameType;
 
     public void start(Stage primaryStage, String username, GameType gameType) {
+        this.primaryStage = primaryStage;
         this.username = username;
         this.gameType = gameType;
         game = new Game(g_cols, g_rows);
@@ -59,7 +61,17 @@ public class SnakeGame {
         highScore.setTextFill(Color.WHITE);
         gameStatus.setTextFill(Color.WHITE);
 
-        HBox gamelog = new HBox(30, score, highScore, gameStatus);
+        Button mainMenuButton = new Button("Main Menu");
+        mainMenuButton.setStyle("-fx-font-size: 12px; -fx-font-weight: bold;");
+        mainMenuButton.setFocusTraversable(false); 
+
+        mainMenuButton.setOnAction(e -> {
+            MainMenu menu = new MainMenu(primaryStage, username);
+            menu.start();
+        });
+
+
+        HBox gamelog = new HBox(30, score, highScore, gameStatus, mainMenuButton);
         gamelog.setPadding(new Insets(15));
         gamelog.setStyle("-fx-background-color:rgb(7, 86, 14);");
         
