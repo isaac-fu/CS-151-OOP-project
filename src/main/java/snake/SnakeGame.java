@@ -1,5 +1,8 @@
 package snake;
 
+import menu.GameType;
+import menu.HighScoreManager;
+
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
 import javafx.scene.Scene;
@@ -26,7 +29,7 @@ import javafx.scene.layout.StackPane;
 
 
 
-public class SnakeGame extends Application {
+public class SnakeGame {
 
     private Stage primaryStage;
     private static final int tile_size = 25;
@@ -39,11 +42,12 @@ public class SnakeGame extends Application {
     private Game game;
     private GraphicsContext graphics;
     private Label gameStatus;
+    private String username;
+    private GameType gameType;
 
-
-    @Override
-    public void start(Stage primaryStage) {
-
+    public void start(Stage primaryStage, String username, GameType gameType) {
+        this.username = username;
+        this.gameType = gameType;
         game = new Game(g_cols, g_rows);
         Canvas canvas = new Canvas(width, height);
         graphics = canvas.getGraphicsContext2D();
@@ -204,11 +208,19 @@ public class SnakeGame extends Application {
             graphics.setFont(new Font("", 25));
             graphics.fillText("Final Score: " + game.getScore(), (width / 2) - 60, (height / 2) + 25);
             graphics.fillText("ENTER to restart", (width / 2) - 80, (height / 2) + 50);
+            int finalScore = game.getFinalScore();
+            HighScoreManager.updateHighScores(username, finalScore, GameType.SNAKE);
         }
     }
 
-    public static void main(String[] args) {
-        launch(args);
-    }
+    // public static void main(String[] args) {
+    //     launch(args);
+    // }
+
+    // @Override
+    // public void start(Stage primaryStage) throws Exception {
+    //     // TODO Auto-generated method stub
+    //     throw new UnsupportedOperationException("Unimplemented method 'start'");
+    // }
 }
 

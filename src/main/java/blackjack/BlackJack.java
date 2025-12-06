@@ -22,6 +22,8 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 import menu.MainMenu;
 import snake.SnakeGame;
+import menu.GameType;
+import menu.HighScoreManager;
 
 // missing: lose/game over when money = 0, loading save (works?), fix win logic bugs, dealer hide card first round in the game
 public class BlackJack {
@@ -41,10 +43,14 @@ public class BlackJack {
     private Button betButton;
     private Text betText;
     private Text stats;
+    private String username;
+    private GameType type;
 
-    public BlackJack(Stage primaryStage, MainMenu main) { // from MainMenu, add saveState string to menu
+    public BlackJack(Stage primaryStage, MainMenu main, String username, GameType type) { // from MainMenu, add saveState string to menu
         this.primaryStage = primaryStage;
         menu = main;
+        this.username = username;
+        this.type = type;
     }
 
     public void start() {
@@ -319,6 +325,8 @@ public class BlackJack {
     }
 
     private boolean gameIsOver(Player p1, Player p2, Player p3, Player dealer) {
+        int finalScore = user.getMoney();
+        HighScoreManager.updateHighScores(username, finalScore, GameType.BLACKJACK);
         return p1.getGameState() != 0 && p2.getGameState() != 0 && p3.getGameState() != 0 && dealer.getGameState() != 0 ? true : false;
     }
 
